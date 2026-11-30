@@ -1,6 +1,7 @@
 #!python3
 import sys
-from maze import Cell, Matrix
+from typing import Any, Callable
+from maze import Matrix
 from dfs import dfs
 from bfs import bfs
 
@@ -9,10 +10,11 @@ from bfs import bfs
 # 2. Hunting and kill
 # 3. Prims
 
+
 # Validar se o config.txt esta com tudo em ordem
-def parser(file: str) -> dict:
-    config: dict = []
-    out_config: dict = {
+def parser(file: str) -> dict[str, Any]:
+    config: list[list[str]] = []
+    out_config: dict[str, Any] = {
         "WIDTH": 0,
         "HEIGHT": 0,
         "ENTRY": 0,
@@ -20,7 +22,7 @@ def parser(file: str) -> dict:
         "OUTPUT_FILE": 0,
         "PERFECT": 0
     }
-    converters = {
+    converters: dict[str, Callable[[str], Any]] = {
         "WIDTH": int,
         "HEIGHT": int,
         "ENTRY": lambda value: tuple(map(int, value.split(","))),
@@ -28,7 +30,7 @@ def parser(file: str) -> dict:
         "OUTPUT_FILE": str,
         "PERFECT": lambda value: value.lower() == "true"
     }
-    with open(file, "r") as fl: 
+    with open(file, "r") as fl:
         for line in fl:
             config.append(line.split("="))
 
@@ -40,20 +42,21 @@ def parser(file: str) -> dict:
                 valid = True
                 out_config[key] = converters[key](val_conf.strip())
 
-        if valid == False:
+        if not valid:
             raise ValueError(f"No key {key} in config file")
 
     return out_config
 
+
 if __name__ == "__main__":
     print("-_-_- Starting -_-_-\n")
     try:
-        #DEBUG, comente esse if
+        # DEBUG, comente esse if
         # if len(sys.argv) != 2 or not sys.argv[1].endswith(".txt"):
         #     raise ValueError("Invalid input, usage: "
         #                      "python3 a_maze_ing.py config.txt")
 
-        config = parser("config.txt")#DEBUG: "config.txt" ou sys.argv[1]
+        config = parser("config.txt")  # DEBUG: "config.txt" ou sys.argv[1]
         if not config:
             raise ValueError("Invalid config file")
 
@@ -62,9 +65,10 @@ if __name__ == "__main__":
 
         if config["PERFECT"]:
             dfs(config["ENTRY"], matrix)
-            way: list[tuple[int, int]] = bfs(config["ENTRY"], config["EXIT"], matrix)
+            way: list[tuple[int, int]] = bfs(
+                config["ENTRY"], config["EXIT"], matrix
+            )
         matrix.print_matrix()
-
 
     except ValueError as e:
         print(f"Error - {e}")
@@ -74,5 +78,4 @@ if __name__ == "__main__":
         sys.exit(1)
 
     except SyntaxError as e:
-            print(f" SyntaxError - {e}")
-
+        print(f" SyntaxError - {e}")

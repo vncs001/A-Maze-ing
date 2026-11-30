@@ -5,7 +5,7 @@ from collections import deque
 def valid_directions(
         cord: tuple[int, int],
         map: Matrix
-    ) -> list[str]:
+) -> list[str]:
 
     x, y = cord
     height = map._height
@@ -17,18 +17,20 @@ def valid_directions(
         "West": (x - 1, y),
     }
 
-    compass = {}
+    compass: dict[str, bool] = {}
 
     for direction, (nx, ny) in neighbors.items():
-        if (0 <= nx < width and 0 <= ny < height) and (map._cells[ny][nx].valid):
-            compass[direction] = not map._cells[y][x].has_wall(direction)# verifica se existe passagem pela direcao
+        inside = 0 <= nx < width and 0 <= ny < height
+        if inside and map._cells[ny][nx].valid:
+            # verifica se existe passagem pela direcao
+            compass[direction] = not map._cells[y][x].has_wall(direction)
         else:
             compass[direction] = False
 
     available = [
         direction
         for direction, is_valid in compass.items()
-            if is_valid
+        if is_valid
     ]
     return available
 
@@ -58,10 +60,10 @@ def find_paths(queue: deque[Cell],
     return came_from
 
 
-def find_the_way(came_from: dict[tuple[int, int],
-                    tuple[tuple[int, int], str]],
-                    exit: tuple[int, int]
-                    ) -> list[tuple[int, int]]:
+def find_the_way(
+        came_from: dict[tuple[int, int], tuple[tuple[int, int], str]],
+        exit: tuple[int, int]
+) -> list[tuple[int, int]]:
 
     if exit not in came_from:
         return []
@@ -78,12 +80,16 @@ def find_the_way(came_from: dict[tuple[int, int],
     return path
 
 
-def bfs(entry: tuple[int, int], exit: tuple[int, int], map: Matrix) -> list[tuple[int, int]]:
+def bfs(
+        entry: tuple[int, int],
+        exit: tuple[int, int],
+        map: Matrix
+) -> list[tuple[int, int]]:
     x, y = entry
     ex, ey = exit
     if not (0 <= x < map._width and 0 <= y < map._height):
         raise ValueError("Invalid init cell")
-    
+
     if not (0 <= ex < map._width and 0 <= ey < map._height):
         raise ValueError("Invalid exit cell")
 

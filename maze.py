@@ -1,5 +1,5 @@
-from abc import abstractmethod, ABC
 import sys
+from typing import Any
 
 PATTERN_42 = [
                 "#...###",
@@ -9,6 +9,7 @@ PATTERN_42 = [
                 "..#.###",
             ]
 
+
 # Parede e uma fronte entre cellOne e cellTwo, podendo estar de pe ou nao
 class Wall():
     def __init__(
@@ -16,26 +17,24 @@ class Wall():
             cellOne: tuple[int, int],
             cellTwo: tuple[int, int],
             rep: str = " "
-            ):
+    ) -> None:
         self._cellOne: tuple[int, int] = cellOne
         self._cellTwo: tuple[int, int] = cellTwo
         self._up: bool = True
         self._original_rep = rep
         self._rep: str = f"\033[91m{rep}\033[0m"
 
-    def break_wall(self):
+    def break_wall(self) -> None:
         self._up = False
         self._rep = self._original_rep
 
-    def regenerate(self):
+    def regenerate(self) -> None:
         self._up = True
         self._rep = f"\033[91m{self._original_rep}\033[0m"
 
 
 class Cell():
-    def __init__(
-            self, x: int, y: int
-            ):
+    def __init__(self, x: int, y: int) -> None:
         self._visited: bool = False
         self._populed: bool = False
         self._cord: tuple[int, int] = (x, y)
@@ -46,7 +45,7 @@ class Cell():
             "South": (x, y + 1),
             "West": (x - 1, y),
         }
-        self._wall: dict = {
+        self._wall: dict[str, bool] = {
             "North": True,
             "East": True,
             "South": True,
@@ -58,7 +57,7 @@ class Cell():
         if not self._valid:
             return True
         return self._visited
-    
+
     @property
     def valid(self) -> bool:
         return self._valid
@@ -66,22 +65,22 @@ class Cell():
     def has_wall(self, direction: str) -> bool:
         return self._wall[direction]
 
-    def break_wall(self, cordenate: str):
+    def break_wall(self, cordenate: str) -> None:
         self._wall[cordenate] = False
 
-    def getting_in(self, cordenate: str):
+    def getting_in(self, cordenate: str) -> None:
         self._populed = True
-        if self._wall[cordenate] == True:
+        if self._wall[cordenate]:
             self.break_wall(cordenate)
-        if self._visited == False:
+        if not self._visited:
             self._visited = True
 
-    def getting_out(self, cordenate: str):
+    def getting_out(self, cordenate: str) -> None:
         self._populed = False
-        if self._wall[cordenate] == True:
+        if self._wall[cordenate]:
             self.break_wall(cordenate)
 
-    def visit(self):
+    def visit(self) -> None:
         self._visited = True
 
     def invalid(self) -> None:
@@ -101,10 +100,11 @@ class Cell():
 # 0  1  0  0
 # W, S, E, N
 class Matrix():
-    def __init__(self,
-                width: int, # x
-                height: int # y
-                ):
+    def __init__(
+            self,
+            width: int,  # x
+            height: int  # y
+    ) -> None:
         self._width: int = width
         self._height: int = height
         self._cells: list[list[Cell]] = []
@@ -117,8 +117,8 @@ class Matrix():
 
     def _draw_42(self) -> None:
         width, height = self.size
-        if height < 7 or width< 10:
-            sys.stdout.error("The maze is too small to draw th 42")
+        if height < 7 or width < 10:
+            print("The maze is too small to draw the 42", file=sys.stderr)
             return
         start_x = (width - 7) // 2
         start_y = (height - 5) // 2
@@ -150,10 +150,12 @@ class Matrix():
                     row_x.append(Wall(cell._cord, east_cell._cord, " | "))
 
                 if y + 1 < self._height:
-                    south_cell = self._cells[y + 1][x] 
-                    row_y.append(Wall(cell, south_cell._cord, "+-----+  "))
+                    south_cell = self._cells[y + 1][x]
+                    row_y.append(
+                        Wall(cell._cord, south_cell._cord, "+-----+  ")
+                    )
 
-            self._x_walls.append(row_x)#
+            self._x_walls.append(row_x)
             self._y_walls.append(row_y)
 
     def build(self) -> None:
@@ -179,7 +181,7 @@ class Matrix():
                     print(self._y_walls[y][x]._rep, end="")
             print("\n")
 
-    def code_wall(self, wall: dict) -> str:
+    def code_wall(self, wall: dict[str, bool]) -> str:
         h_value: int
         h_value = 0
         hX_simbols = {10: "a", 11: "b", 12: "c", 13: "d", 14: "e", 15: "f"}
@@ -203,9 +205,9 @@ class Matrix():
             for j in range(self._width):
                 fl.write(self.code_wall(cell[i][j]._wall))
             fl.write("\n")
-        fl.close()     
+        fl.close()
 
-    def carve_path(self, cellOne: Cell, direction: int) -> None:
+    def carve_path(self, cellOne: Cell, direction: str) -> None:
         x, y = cellOne._cord
 
         if direction == "North":
@@ -219,7 +221,7 @@ class Matrix():
 
 
 class ConfigTxt():
-    def __init__(self):
+    def __init__(self) -> None:
         self.width: int = 0
         self.height: int = 0
         self.entry: tuple[int, int] = (0, 0)
@@ -227,7 +229,7 @@ class ConfigTxt():
         self.output_file: str = ""
         self.perfect = True
 
-    def parser(self, file: str):
+    def parser(self, file: str) -> bool:
         return True
 
     def f_confing(self, file: str) -> None:
@@ -254,30 +256,30 @@ class ConfigTxt():
 
         else:
             print("Nothing happens")
-   
+
         print(param)
         self.config_dinit(param)
-    
-    def config_dinit(self, param: dict):
+
+    def config_dinit(self, param: dict[str, Any]) -> None:
         self.width = int(param["WIDTH"])
         self.height = int(param["HEIGHT"])
         self.entry = param["ENTRY"]
         self.exit = param["EXIT"]
         self.output_file = param["OUTPUT_FILE"]
-        self.perfect = param["PERFECT"]        
+        self.perfect = param["PERFECT"]
 
 
 mx = Matrix(16, 10)
 mx.build()
 # mx.write_hxmatrix("hx.txt")
-#mx.print_matrix()
+# mx.print_matrix()
 # class Maze(ABC):
 #     def __init__(self):
 #         self.entry: Cell
 #         self.exit: Cell
 #         self.height: int
 #         self.width: int
-    
+
 #     def config_maze(self, config_file: str):
 #         conf = ConfigTxt()
 #         conf.f_confing(config_file)
@@ -311,22 +313,22 @@ mx.build()
 #                     temp.wall.east = 1
 #                 maze.append(temp)
 #         return maze
-    
-    # def hexa_matrix(self, maze: list[Cell], file: str):
-    #     hx = HexaMatrix()
-    #     br_line = 0
-    #     with open(file, "w") as fl:
-    #         for cl in maze:
-    #             fl.write(str(hx.binary_to_hexa(hx.string_wall(cl.wall))))
-    #             if (br_line == (self.width - 1)):
-    #                 fl.write("\n")
-    #                 br_line = 0
-    #             else:    
-    #                 br_line += 1
 
-    # @abstractmethod
-    # def generate_maze(self):
-    #     pass    
+# def hexa_matrix(self, maze: list[Cell], file: str):
+#     hx = HexaMatrix()
+#     br_line = 0
+#     with open(file, "w") as fl:
+#         for cl in maze:
+#             fl.write(str(hx.binary_to_hexa(hx.string_wall(cl.wall))))
+#             if (br_line == (self.width - 1)):
+#                 fl.write("\n")
+#                 br_line = 0
+#             else:
+#                 br_line += 1
+
+# @abstractmethod
+# def generate_maze(self):
+#     pass
 
 
 # mz = PerfectMaze()

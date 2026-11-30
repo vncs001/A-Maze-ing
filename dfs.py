@@ -18,7 +18,7 @@ import random
 def valid_directions(
         cord: tuple[int, int],
         map: Matrix
-    ) -> list[str]:
+) -> list[str]:
 
     x, y = cord
     height = map._height
@@ -30,7 +30,7 @@ def valid_directions(
         "West": (x - 1, y),
     }
 
-    compass = {}
+    compass: dict[str, bool] = {}
 
     for direction, (nx, ny) in neighbors.items():
         if 0 <= nx < height and 0 <= ny < width:
@@ -41,12 +41,12 @@ def valid_directions(
     available = [
         direction
         for direction, is_valid in compass.items()
-            if is_valid
+        if is_valid
     ]
     return available
 
 
-def oposite_wall(direction: str):
+def oposite_wall(direction: str) -> str:
     oposite = {
         "North": "South",
         "East": "West",
@@ -75,7 +75,7 @@ def dfs(entry: tuple[int, int], map: Matrix) -> None:
             direction = random.choice(available)
 
             # Aqui você precisará obter a célula vizinha.
-            x, y = cell._neighbors[direction] 
+            x, y = cell._neighbors[direction]
             nextCell = map._cells[y][x]
             # Depois quebrar a parede entre as células.
             map.carve_path(cell, direction)
