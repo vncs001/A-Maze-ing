@@ -1,4 +1,4 @@
-from maze import Matrix, Cell
+from mazegen.maze import Matrix, Cell
 from collections import deque
 
 

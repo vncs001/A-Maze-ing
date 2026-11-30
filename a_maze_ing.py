@@ -1,9 +1,9 @@
 #!python3
 import sys
 from typing import Any, Callable
-from maze import Matrix
-from dfs import dfs
-from bfs import bfs
+from mazegen.maze import Matrix
+from mazegen.dfs import dfs
+from mazegen.bfs import bfs
 
 # ALGORITMOS PARA PROCURAR
 # 1. BFS Procurar
@@ -52,11 +52,11 @@ if __name__ == "__main__":
     print("-_-_- Starting -_-_-\n")
     try:
         # DEBUG, comente esse if
-        # if len(sys.argv) != 2 or not sys.argv[1].endswith(".txt"):
-        #     raise ValueError("Invalid input, usage: "
-        #                      "python3 a_maze_ing.py config.txt")
+        if len(sys.argv) != 2 or not sys.argv[1].endswith(".txt"):
+            raise ValueError("Invalid input, usage: "
+                             "python3 a_maze_ing.py config.txt")
 
-        config = parser("config.txt")  # DEBUG: "config.txt" ou sys.argv[1]
+        config = parser(sys.argv[1])  # DEBUG: "config.txt"
         if not config:
             raise ValueError("Invalid config file")
 

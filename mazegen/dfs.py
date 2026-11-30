@@ -1,5 +1,5 @@
 #!python3
-from maze import Matrix
+from mazegen.maze import Matrix
 import random
 
 # Logica DFS:
@@ -33,7 +33,7 @@ def valid_directions(
     compass: dict[str, bool] = {}
 
     for direction, (nx, ny) in neighbors.items():
-        if 0 <= nx < height and 0 <= ny < width:
+        if 0 <= nx < width and 0 <= ny < height:
             compass[direction] = not map._cells[ny][nx].visited
         else:
             compass[direction] = False
