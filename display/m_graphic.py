@@ -14,7 +14,7 @@ class maze_graphics():
         self.rect_h = self.param["cell_h"]
         self.rect_w = self.param["cell_w"]
 
-    def color(self, clr: str):
+    def color(self, clr: str) -> tuple[int, int, int]:
         GREEN = (0, 255, 0)
         PURPLE = (90, 76, 170)
         RED = (255, 0, 0)
@@ -26,7 +26,7 @@ class maze_graphics():
             "purple": PURPLE
         }
         return colors[clr]
-         
+
     def get_maze(self, maze: str) -> str:
         res: str
         with open(maze, "r") as file:
@@ -72,7 +72,7 @@ class maze_graphics():
                     pygame.draw.line(self.screen, cl, (x, y + self.rect_h),
                                      (x + self.rect_w, y + self.rect_h),
                                      self.border_thickness)
-                if (temp[0] == "1"): 
+                if (temp[0] == "1"):
                     pygame.draw.line(self.screen, cl, (x, y),
                                      (x, y + self.rect_h),
                                      self.border_thickness)
@@ -80,18 +80,18 @@ class maze_graphics():
                     pygame.draw.line(self.screen, cl, (x, y),
                                      ((x + self.rect_w, y)),
                                      self.border_thickness)
-                    
-    def display_maze(self, f_name: str):
+
+    def display_maze(self, f_name: str) -> None:
         pygame.display.set_caption("A-MAZING")
         running = True
         maze = self.get_maze(f_name)
-        while running:  
+        while running:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
 
             self.screen.fill("white")
-            self.draw_maze(maze, "blue")    
+            self.draw_maze(maze, "blue")
             self.clock.tick(60)
             pygame.display.flip()
         pygame.quit()

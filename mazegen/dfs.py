@@ -1,15 +1,8 @@
 #!python3
-from maze import Matrix, Cell, Wall
+from mazegen.maze import Matrix
 import random
-from explorer import Explorer
-
-# ALGORITMOS PARA PROCURAR
-# 1. BFS Procurar
-# 2. Hunting and kill
-# 3. Prims
 
 # Logica DFS:
-#   Parametros = Celula inicial, Matrix montada
 # 1. Escolha uma célula inicial e marque como visitada.
 # 2. Observe os quatro vizinhos (Norte, Sul, Leste e Oeste).
 # 3. Filtre os vizinhos que ainda não foram visitados.
@@ -25,7 +18,7 @@ from explorer import Explorer
 def valid_directions(
         cord: tuple[int, int],
         map: Matrix
-    ) -> list[str]:
+) -> list[str]:
 
     x, y = cord
     height = map._height
@@ -37,10 +30,10 @@ def valid_directions(
         "West": (x - 1, y),
     }
 
-    compass = {}
+    compass: dict[str, bool] = {}
 
     for direction, (nx, ny) in neighbors.items():
-        if 0 <= nx < height and 0 <= ny < width:
+        if 0 <= nx < width and 0 <= ny < height:
             compass[direction] = not map._cells[ny][nx].visited
         else:
             compass[direction] = False
@@ -48,12 +41,12 @@ def valid_directions(
     available = [
         direction
         for direction, is_valid in compass.items()
-            if is_valid
+        if is_valid
     ]
     return available
 
 
-def oposite_wall(direction: str):
+def oposite_wall(direction: str) -> str:
     oposite = {
         "North": "South",
         "East": "West",
@@ -63,7 +56,7 @@ def oposite_wall(direction: str):
     return oposite[direction]
 
 
-def dfs(entry: tuple[int, int], exit: tuple[int, int], map: Matrix):
+def dfs(entry: tuple[int, int], map: Matrix) -> None:
     x, y = entry
 
     if not (0 <= x < map._width and 0 <= y < map._height):
@@ -82,7 +75,7 @@ def dfs(entry: tuple[int, int], exit: tuple[int, int], map: Matrix):
             direction = random.choice(available)
 
             # Aqui você precisará obter a célula vizinha.
-            x, y = cell._neighbors[direction] 
+            x, y = cell._neighbors[direction]
             nextCell = map._cells[y][x]
             # Depois quebrar a parede entre as células.
             map.carve_path(cell, direction)
@@ -98,5 +91,4 @@ def dfs(entry: tuple[int, int], exit: tuple[int, int], map: Matrix):
         else:
             stack.pop()
 
-    map.print_matrix()
     map.write_hxmatrix("result.txt")
