@@ -1,17 +1,8 @@
-#!python3
 import sys
 from typing import Any, Callable
-from mazegen.maze import Matrix
-from mazegen.dfs import dfs
-from mazegen.bfs import bfs
-
-# ALGORITMOS PARA PROCURAR
-# 1. BFS Procurar
-# 2. Hunting and kill
-# 3. Prims
+from mazegen.generator import MazeGenerator
 
 
-# Validar se o config.txt esta com tudo em ordem
 def parser(file: str) -> dict[str, Any]:
     config: list[list[str]] = []
     out_config: dict[str, Any] = {
@@ -32,6 +23,8 @@ def parser(file: str) -> dict[str, Any]:
     }
     with open(file, "r") as fl:
         for line in fl:
+            if line[0] == '#':
+                pass
             config.append(line.split("="))
 
     for key in out_config:
@@ -52,30 +45,24 @@ if __name__ == "__main__":
     print("-_-_- Starting -_-_-\n")
     try:
         # DEBUG, comente esse if
-        if len(sys.argv) != 2 or not sys.argv[1].endswith(".txt"):
+        if len(sys.argv) != 2:
             raise ValueError("Invalid input, usage: "
                              "python3 a_maze_ing.py config.txt")
 
         config = parser(sys.argv[1])  # DEBUG: "config.txt"
-        if not config:
-            raise ValueError("Invalid config file")
 
-        matrix = Matrix(config["WIDTH"], config["HEIGHT"])
-        matrix.build()
+        gen = MazeGenerator(config["WIDTH"], config["HEIGHT"],
+                            config["ENTRY"], config["EXIT"],
+                            perfect=config["PERFECT"], 
+                            seed=config["SEED"])
+        gen.generate()
+        gen.save(config["OUTPUT_FILE"])
+        print(gen.to_text())
 
-        if config["PERFECT"]:
-            dfs(config["ENTRY"], matrix)
-            way: list[tuple[int, int]] = bfs(
-                config["ENTRY"], config["EXIT"], matrix
-            )
-        matrix.print_matrix()
-
-    except ValueError as e:
-        print(f"Error - {e}")
-
-    except FileNotFoundError:
-        print(f"Error - File '{sys.argv[1]}' does not exist")
+    except (ValueError, OSError) as e:
+        sys.stderr.write(f"Error - {e}")
         sys.exit(1)
 
-    except SyntaxError as e:
-        print(f" SyntaxError - {e}")
+    except Exception as e:
+        sys.stderr.write(f"Unexpected error - {e}")
+        sys.exit(1)

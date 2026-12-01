@@ -73,22 +73,13 @@ def dfs(entry: tuple[int, int], map: Matrix) -> None:
         if available:
 
             direction = random.choice(available)
-
-            # Aqui você precisará obter a célula vizinha.
             x, y = cell._neighbors[direction]
             nextCell = map._cells[y][x]
-            # Depois quebrar a parede entre as células.
             map.carve_path(cell, direction)
             cell._wall[direction] = False
             nextCell._wall[oposite_wall(direction)] = False
-            # Marcar vizinha como visitada.
             nextCell.visit()
-            # Adicionar vizinha na pilha.
             stack.append(nextCell)
-            map.print_matrix()
-            pass
 
         else:
             stack.pop()
-
-    map.write_hxmatrix("result.txt")
