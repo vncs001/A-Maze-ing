@@ -1,5 +1,5 @@
 from mlx import Mlx
-from typing import Any
+from typing import Any, Literal
 
 
 class ml_graphic():
@@ -13,9 +13,9 @@ class ml_graphic():
         self.bpp = 0
         self.x = 0
         self.y = 0
-        self.endian = "little"
+        self.endian: Literal["little", "big"] = "little"
 
-    def colors(self, color: str):
+    def colors(self, color: str) -> int:
         self.l_colors = {
            'red':     0xFFFF0000,
            'green':   0xFF00FF00,
@@ -37,7 +37,7 @@ class ml_graphic():
         for y in range(self.y, self.y + self.rect_h):
             start = (y * self.size_line) + offset
             self.address[start: start + bpp] = color_bytes
-              
+
     def draw_east(self, color: str) -> None:
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(
@@ -104,6 +104,8 @@ class ml_graphic():
         res: str
         with open(maze, "r") as file:
             res = file.read()
+        # Apenas a grade: para na linha vazia (antes de entry/exit/caminho)
+        res = res.split("\n\n")[0]
         return res.replace("\n", "").replace(" ", "")
 
     def hexa_decoder(self, hexa: str) -> str:
@@ -113,7 +115,7 @@ class ml_graphic():
                "a": "1010", "b": "1011", "c": "1100", "d": "1101", "e": "1110",
                "f": "1111"
           }
-        return h_values[hexa]
+        return h_values[hexa.lower()]
 
     def draw_maze(self, maze: str, color: str) -> None:
         width = self.width
@@ -132,14 +134,14 @@ class ml_graphic():
                     self.draw_east(color)
                 if (temp[1] == "1"):
                     self.draw_south(color)
-                if (temp[0] == "1"): 
+                if (temp[0] == "1"):
                     self.draw_west(color)
                 if (temp[3] == "1"):
                     self.draw_north(color)
         self.x = 0
         self.y = 0
-                     
-    def run_program(self):
+
+    def run_program(self) -> None:
         m = Mlx()
         mlx_ptr = m.mlx_init()
         window = m.mlx_new_window(
@@ -166,13 +168,13 @@ class ml_graphic():
         self.draw_south('green')
         self.draw_east('red')
         self.draw_north('blue')"""
-        maze = self.get_maze("ny.txt")
+        maze = self.get_maze("samples/ny.txt")
         self.draw_maze(maze, 'blue')
         """for y in range(100):
             for x in range(100):
                 m.mlx_pixel_put(mlx_ptr, window, x, y, 0xFFFF0000)"""
         m.mlx_put_image_to_window(mlx_ptr, window, image, 0, 0)
-        #m.mlx_key_hook(window, close_window, None)
+        # m.mlx_key_hook(window, close_window, None)
         m.mlx_loop(mlx_ptr)
         m.mlx_destroy_window(mlx_ptr)
 
@@ -207,11 +209,12 @@ config = {
 except RuntimeError as e:
     print(e)"""
 
-ml = ml_graphic(config)
+if __name__ == "__main__":
+    ml = ml_graphic(config)
 
-#ls = ml.array_matrix('mask.txt')
-ml.run_program()
-#for i in ls:
+    # ls = ml.array_matrix('mask.txt')
+    ml.run_program()
+# for i in ls:
 #    print(i)
 """print("Tipo de dado: ", type(0xFF0000))"""
 
@@ -220,7 +223,7 @@ ml.run_program()
 import pygame
 
 
-class maze_graphics():      
+class maze_graphics():
     def get_maze(self, maze: str) -> str:
         res: str
         with open(maze, "r") as file:
@@ -252,13 +255,13 @@ class maze_graphics():
                 y = i * self.rect_h
                 temp: str = self.hexa_decoder(maze[count])
                 if (temp[2] == "1"):
-                    #East
+                    # East
                 if (temp[1] == "1"):
-                    #South
-                if (temp[0] == "1"): 
-                    #West
+                    # South
+                if (temp[0] == "1"):
+                    # West
                 if (temp[3] == "1"):
-                    #North
+                    # North
 
 
 
