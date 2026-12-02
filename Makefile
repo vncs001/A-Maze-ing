@@ -25,6 +25,7 @@ clean:
 lint:
 	flake8 .
 	mypy . $(MYPY_FLAGS)
+	$(MAKE) clean
 
 lint-strict:
 	flake8 .
