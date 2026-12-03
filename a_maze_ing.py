@@ -3,6 +3,25 @@ from typing import Any, Callable
 from mazegen.generator import MazeGenerator
 
 
+CONVERTERS: dict[str, Callable[[str], Any]] = {
+    "WIDTH": parse_int,
+    "HEIGHT": parse_int,
+    "ENTRY": parse_coord,
+    "EXIT": parse_coord,
+    "OUTPUT_FILE": parse_str,
+    "PERFECT": parse_bool,
+    "SEED": parse_int
+}
+REQUIRED: list[str] = [
+    "WIDTH",
+    "HEIGHT",
+    "ENTRY",
+    "EXIT",
+    "OUTPUT_FILE",
+    "PERFECT"
+]
+
+
 def parse_int(value: str) -> int:
     """Converte o texto de um valor do config em inteiro.
 
@@ -65,25 +84,6 @@ def parse_str(value: str) -> str:
     if not text:
         raise ValueError("expected a non-empty value")
     return text
-
-
-CONVERTERS: dict[str, Callable[[str], Any]] = {
-    "WIDTH": parse_int,
-    "HEIGHT": parse_int,
-    "ENTRY": parse_coord,
-    "EXIT": parse_coord,
-    "OUTPUT_FILE": parse_str,
-    "PERFECT": parse_bool,
-    "SEED": parse_int
-}
-REQUIRED: list[str] = [
-    "WIDTH",
-    "HEIGHT",
-    "ENTRY",
-    "EXIT",
-    "OUTPUT_FILE",
-    "PERFECT"
-]
 
 
 def parser(file: str) -> dict[str, Any]:
