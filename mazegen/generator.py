@@ -5,6 +5,7 @@ from typing import Optional
 from mazegen.bfs import bfs
 from mazegen.dfs import dfs
 from mazegen.maze import Matrix
+from mazegen.braid import braid
 
 NORTH: int = 1
 EAST: int = 2
@@ -99,11 +100,7 @@ class MazeGenerator:
 
         Raises:
             ValueError: Se ENTRY ou EXIT cairem no padrao 42.
-            NotImplementedError: Se ``perfect`` for False (ainda nao feito).
         """
-        if not self.perfect:
-            raise NotImplementedError("PERFECT=False is not implemented yet")
-
         matrix = Matrix(self.width, self.height)
         matrix.build()
         for cord, name in ((self.entry, "ENTRY"), (self.exit, "EXIT")):
@@ -114,7 +111,8 @@ class MazeGenerator:
         if self.seed is not None:
             random.seed(self.seed)
         dfs(self.entry, matrix)
-
+        if not self.perfect:
+            braid(matrix)
         self._matrix = matrix
         self._path = bfs(self.entry, self.exit, matrix)
 

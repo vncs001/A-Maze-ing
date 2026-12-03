@@ -49,3 +49,8 @@
             for i in range(self._width):
                 print(self._y_walls[i][x]._rep, end="")
             print("\n")
+
+## AI Usage
+
+    AI was used as search tool, discuss implementation and to write some
+    docstrings 
