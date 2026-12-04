@@ -1,5 +1,4 @@
 import sys
-from typing import Any
 
 PATTERN_42 = [
                 "#...###",
@@ -36,7 +35,6 @@ class Wall():
 class Cell():
     def __init__(self, x: int, y: int) -> None:
         self._visited: bool = False
-        self._populed: bool = False
         self._cord: tuple[int, int] = (x, y)
         self._valid: bool = True
         self._neighbors = {
@@ -67,18 +65,6 @@ class Cell():
 
     def break_wall(self, cordenate: str) -> None:
         self._wall[cordenate] = False
-
-    def getting_in(self, cordenate: str) -> None:
-        self._populed = True
-        if self._wall[cordenate]:
-            self.break_wall(cordenate)
-        if not self._visited:
-            self._visited = True
-
-    def getting_out(self, cordenate: str) -> None:
-        self._populed = False
-        if self._wall[cordenate]:
-            self.break_wall(cordenate)
 
     def visit(self) -> None:
         self._visited = True
@@ -198,15 +184,6 @@ class Matrix():
         else:
             return str(h_value)
 
-    def write_hxmatrix(self, file: str) -> None:
-        cell = self._cells
-        fl = open(file, "w")
-        for i in range(self._height):
-            for j in range(self._width):
-                fl.write(self.code_wall(cell[i][j]._wall))
-            fl.write("\n")
-        fl.close()
-
     def carve_path(self, cellOne: Cell, direction: str) -> None:
         x, y = cellOne._cord
 
@@ -218,52 +195,3 @@ class Matrix():
             self._x_walls[y][x].break_wall()
         elif direction == "West":
             self._x_walls[y][x - 1].break_wall()
-
-
-class ConfigTxt():
-    def __init__(self) -> None:
-        self.width: int = 0
-        self.height: int = 0
-        self.entry: tuple[int, int] = (0, 0)
-        self.exit: tuple[int, int] = (0, 0)
-        self.output_file: str = ""
-        self.perfect = True
-
-    def parser(self, file: str) -> bool:
-        return True
-
-    def f_confing(self, file: str) -> None:
-        content: list
-        param: dict = {
-            "WIDTH": self.width, "HEIGHT": self.height,
-            "ENTRY": self.entry, "EXIT": self.exit,
-            "OUTPUT_FILE": self.output_file, "PERFECT": self.perfect
-            }
-        if (self.parser(file)):
-            try:
-                with open(file, "r") as fl:
-
-                    for line in fl:
-                        content = line.strip().split("=")
-                        if (content[0] in ["ENTRY", "EXIT"]):
-                            temp: list = str(content[1]).split(",")
-                            param[content[0]] = (int(temp[0]), int(temp[1]))
-                        else:
-                            param[content[0]] = content[1]
-
-            except Exception:
-                print("Invalid configuration file")
-
-        else:
-            print("Nothing happens")
-
-        print(param)
-        self.config_dinit(param)
-
-    def config_dinit(self, param: dict[str, Any]) -> None:
-        self.width = int(param["WIDTH"])
-        self.height = int(param["HEIGHT"])
-        self.entry = param["ENTRY"]
-        self.exit = param["EXIT"]
-        self.output_file = param["OUTPUT_FILE"]
-        self.perfect = param["PERFECT"]
