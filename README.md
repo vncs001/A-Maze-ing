@@ -1,54 +1,147 @@
+*This project has been created as part of the 42 curriculum by vaugusto, jzumina.*
+
 # A-Maze-ing
 
-# Material de apoio
-- Teoria de grafos:
-    https://www.youtube.com/watch?v=7wnAcDsckns
+## Description
 
-# DFS:
-    -> monta a matriz com todas as paredes fechadas
-    -> primeira celula escolhe uma parede da celula para quebrar e entrar no vizinho
-    -> Continua ate entrar em uma celua sem vizinhos
-    -> Quando chegar na sem vizinhos, volta uma celula pra tras e procura outra direcao
+A-Maze-ing is a maze generator written in Python. It reads a configuration
+file, builds a random maze of the requested size and writes it to an output
+file as a grid of hexadecimal digits, followed by the entry, the exit and the
+shortest path between them.
 
-    PASSOS:
-        -> montar uma matriz fechada
-        -> classe celula deve guardar oq tem ao entorno, quais ja foram quebradas e se ja foi vizitada antes
+Two kinds of maze can be generated:
 
-    CELULA:
-          N
-        +---+       Deve ter as 4 direcoes e oq tem na outra direcao
-      O |   | L     podendo ser: Outra celula ou nada. Caso tenha outra celula
-        +---+       elas devem ter uma relacao, essa relacao e a parede, podendo
-          S         estar quebrada ou inteira
+- **Perfect maze** (`PERFECT=True`): there is exactly one path between any
+  two cells, with no loops.
+- **Pac-Man board** (`PERFECT=False`): the maze is "braided", so it has loops
+  and no real dead-ends, and every corner and the centre are reachable.
 
-    MATRIZ (6x6):
-        
-        +---+---+---+---+---+---+  x|__
- (0,0)->|   |   |   |   |   |   |    y 
-        +---+---+---+---+---+---+
-        |   |   |   |   |   |   |
-        +---+---+---+---+---+---+
-        |   |   |   |   |   |   |
-        +---+---+---+---+---+---+
-        |   |   |   |   |   |   |
-        +---+---+---+---+---+---+
-        |   |   |   |   |   |   |
-        +---+---+---+---+---+---+
-        |   |   |   |   |   |   |->(6,6)
-        +---+---+---+---+---+---+
+Every maze big enough (at least 10x7) has a "42" drawn in its centre with
+fully closed cells. The same seed always produces the same maze.
 
+The generation logic is packaged as a reusable pip module, `mazegen`, so it
+can be imported by future projects.
 
+## Instructions
 
-    def print_matrix(self):
-        for y in range(self._height):
-            for x in range(self._width):
-                print(self._cells[y][x]._cord, end="")
-                if x + 1 < self._width:
-                    print(self._x_walls[y][x]._rep, end="")
-            print("\n")
-            for i in range(self._width):
-                print(self._y_walls[i][x]._rep, end="")
-            print("\n")
+Requirements: Python 3.10 or later and `make`.
+
+```bash
+python3 -m venv .venv          # optional, recommended
+source .venv/bin/activate
+make install                   # installs flake8, mypy and build
+make run                       # python3 a_maze_ing.py config.txt
+```
+
+Or run it with any configuration file:
+
+```bash
+python3 a_maze_ing.py config.txt
+```
+
+| Rule               | What it does                                           |
+|--------------------|--------------------------------------------------------|
+| `make install`     | installs the project dependencies                      |
+| `make run`         | runs the program with `config.txt`                     |
+| `make debug`       | runs the program inside `pdb`                          |
+| `make lint`        | runs `flake8` and `mypy` with the required flags       |
+| `make lint-strict` | runs `flake8` and `mypy --strict`                      |
+| `make package`     | builds the `mazegen` package and copies the `.whl` here |
+| `make clean`       | removes caches and build files                         |
+
+Any error (missing file, invalid configuration, impossible maze) is printed
+as a single line on `stderr`, and the program exits with code 1.
+
+## Configuration file
+
+The configuration file has one `KEY=VALUE` pair per line. Lines starting with
+`#` and empty lines are ignored, and spaces around keys and values are
+allowed.
+
+| Key           | Required | Format             | Example           |
+|---------------|----------|--------------------|-------------------|
+| `WIDTH`       | yes      | integer > 0        | `WIDTH=20`        |
+| `HEIGHT`      | yes      | integer > 0        | `HEIGHT=15`       |
+| `ENTRY`       | yes      | `x,y`              | `ENTRY=0,0`       |
+| `EXIT`        | yes      | `x,y`              | `EXIT=19,14`      |
+| `OUTPUT_FILE` | yes      | file name          | `OUTPUT_FILE=maze.txt` |
+| `PERFECT`     | yes      | `True` or `False`  | `PERFECT=True`    |
+| `SEED`        | no       | integer            | `SEED=42`         |
+
+Example:
+
+```
+# A-Maze-ing configuration
+WIDTH=20
+HEIGHT=15
+ENTRY=0,0
+EXIT=19,14
+OUTPUT_FILE=maze.txt
+PERFECT=True
+SEED=42
+```
+
+The program refuses (with a clear error message): unknown keys, duplicated
+keys, missing keys, lines without `=`, invalid values, an entry or exit
+outside the maze or inside the "42", and an entry equal to the exit.
+
+### Output file
+
+Each cell is written as one hexadecimal digit, where each **closed** wall
+sets one bit: North = 1, East = 2, South = 4, West = 8. After the grid come
+an empty line, the entry, the exit and the shortest path as `N`, `E`, `S`,
+`W` letters:
+
+```
+9515153
+...
+AC54556
+
+0,0
+19,14
+SSESSE...
+```
+
+## Maze generation algorithm
+
+### Generation: depth-first search (recursive backtracker)
+
+1. All cells start with their four walls closed, and the "42" cells are
+   marked as invalid so they are never visited.
+2. Starting from the entry, the algorithm picks a random unvisited
+   neighbour, breaks the wall between the two cells and moves to it.
+3. When a cell has no unvisited neighbour, it goes back (using a stack)
+   until it finds a cell that still has one.
+4. It stops when every reachable cell has been visited.
+
+The result is a **perfect maze**: a tree that connects every cell with
+exactly one path.
+
+**Why DFS:** it always produces a perfect maze, which is exactly what
+`PERFECT=True` asks for; it is short and easy to explain; and it creates long
+winding corridors, which look good and make interesting mazes. It is written
+with an explicit stack instead of recursion, so big mazes do not hit Python's
+recursion limit.
+
+### Pac-Man mode: braiding
+
+For `PERFECT=False`, the perfect maze is "braided": every dead-end (a cell
+with a single opening) gets one extra wall opened towards a neighbour.
+Each opened wall creates a loop. An opening is refused if it would create a
+fully open 3x3 area. Dead-ends enclosed by the border and the "42" cannot be
+opened and are left as they are.
+
+### Solution: breadth-first search
+
+The shortest path is found with BFS, which explores the maze in "waves" from
+the entry, so the first time it reaches the exit it is through the shortest
+path. It works for both modes, even when there are loops.
+
+### Validation
+
+Both modes were checked with `docs/maze_analyzer.py` (provided with the
+subject) on hundreds of mazes of different sizes and seeds: perfect mazes
+have no loops, and braided mazes have loops and no real dead-ends.
 
 ## Reusable module: `mazegen`
 
@@ -121,7 +214,60 @@ gen.solution_path    # list[tuple[int, int]]: cells from entry to exit
 Accessing `grid`, `solution` or `solution_path` before `generate()` raises
 `RuntimeError`.
 
-## AI Usage
+## Team and project management
 
-    AI was used as search tool, discuss implementation and to write some
-    docstrings 
+### Roles
+
+- **vaugusto**: maze generation (`mazegen/`), configuration parser, main
+  program, `mazegen` package, Makefile and documentation.
+- **jzumina**: visual representation of the maze (`display/`, MiniLibX).
+
+### Planning and how it evolved
+
+The project started with a first version of the maze structure and the DFS
+generation. In the final phase the remaining work was split into a 4-day
+plan, with one Git branch per day:
+
+1. Clean-up of the generator, robust parser and `MazeGenerator` class.
+2. Pac-Man mode (braiding) without 3x3 open areas.
+3. Reusable package (`pyproject.toml`, `.whl`), license and documentation.
+4. Dead code removal, docstrings, README and final tests.
+
+The generator part followed the plan. The visual part was delayed, because
+part of the work stayed on one member's machine while they were unavailable,
+so the display work was moved to the end.
+
+### What worked well and what could be improved
+
+- **Worked well:** agreeing early on a simple interface between the two
+  parts (`grid`, `entry`, `exit`, `solution_path`), so each member could work
+  without waiting for the other; small commits and one branch per day.
+- **Could be improved:** pushing work in progress more often, so the team
+  always sees the real state of the project, and integrating the display
+  earlier.
+
+### Tools
+
+Git and GitHub (branches and pull requests), `flake8`, `mypy`,
+`docs/maze_analyzer.py`, and Claude Code (see below).
+
+## Resources
+
+- Graph theory (video): https://www.youtube.com/watch?v=7wnAcDsckns
+- Maze generation algorithms: `docs/Maze_algorithms.txt`
+- Python documentation: https://docs.python.org/3/
+- Python packaging guide: https://packaging.python.org/
+- PEP 257 (docstrings): https://peps.python.org/pep-0257/
+
+### AI usage
+
+AI (Claude Code) was used as a tutor and assistant:
+
+- to read the subject and compare it with the current state of the project;
+- to explain concepts (packaging, venv, git, licenses, BFS, braiding) and
+  guide some implementations;
+- to review our code and point out bugs;
+- to write most docstrings;
+- to help write this README.
+
+Every part of this project was tested, implemented and is understood by the team.
