@@ -1,3 +1,4 @@
+"""Busca do menor caminho entre entrada e saida com BFS."""
 from mazegen.maze import Matrix, Cell
 from collections import deque
 
@@ -6,6 +7,16 @@ def valid_directions(
         cord: tuple[int, int],
         map: Matrix
 ) -> list[str]:
+    """Lista as direcoes por onde da para andar a partir da celula.
+
+    Args:
+        cord: Coordenada (x, y) da celula atual.
+        map: Labirinto ja gerado.
+
+    Returns:
+        Direcoes cuja parede esta aberta e cujo vizinho esta dentro da
+        grade e fora do 42.
+    """
 
     x, y = cord
     height = map._height
@@ -39,6 +50,18 @@ def find_paths(queue: deque[Cell],
                visited: set[Cell],
                map: Matrix, exit: tuple[int, int]
                ) -> dict[tuple[int, int], tuple[tuple[int, int], str]]:
+    """Explora o labirinto em ondas a partir da fila inicial.
+
+    Args:
+        queue: Fila de celulas a explorar (comeca com a entrada).
+        visited: Celulas ja colocadas na fila.
+        map: Labirinto ja gerado.
+        exit: Coordenada (x, y) da saida; a busca para ao chega-la.
+
+    Returns:
+        Dicionario {celula: (celula_anterior, direcao)} com o caminho
+        usado para chegar em cada celula visitada.
+    """
 
     came_from: dict[tuple[int, int], tuple[tuple[int, int], str]] = {}
     while queue:
@@ -64,6 +87,16 @@ def find_the_way(
         came_from: dict[tuple[int, int], tuple[tuple[int, int], str]],
         exit: tuple[int, int]
 ) -> list[tuple[int, int]]:
+    """Reconstroi o caminho voltando da saida ate a entrada.
+
+    Args:
+        came_from: Resultado de find_paths.
+        exit: Coordenada (x, y) da saida.
+
+    Returns:
+        Lista de coordenadas da entrada ate a saida (inclusive), ou lista
+        vazia se a saida nao foi alcancada.
+    """
 
     if exit not in came_from:
         return []
@@ -85,6 +118,20 @@ def bfs(
         exit: tuple[int, int],
         map: Matrix
 ) -> list[tuple[int, int]]:
+    """Calcula o menor caminho entre a entrada e a saida.
+
+    Args:
+        entry: Coordenada (x, y) da entrada.
+        exit: Coordenada (x, y) da saida.
+        map: Labirinto ja gerado.
+
+    Returns:
+        Lista de coordenadas da entrada ate a saida (inclusive), ou lista
+        vazia se nao houver caminho.
+
+    Raises:
+        ValueError: Se a entrada ou a saida estiverem fora da grade.
+    """
     x, y = entry
     ex, ey = exit
     if not (0 <= x < map._width and 0 <= y < map._height):
