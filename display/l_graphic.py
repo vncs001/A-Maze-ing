@@ -75,8 +75,8 @@ class ml_graphic():
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(bpp, byteorder=self.endian)
 
-        for row in range(self.y, self.y + self.height):
-            for col in range(self.x, self.x + self.width):
+        for row in range(self.y, self.y + int(self.rect_w/2)):
+            for col in range(self.x, self.x + int(self.rect_h/2)):
                 offset = (row * self.size_line) + (col * bpp)
                 self.address[offset: offset + bpp] = color_bytes
 
@@ -117,6 +117,31 @@ class ml_graphic():
           }
         return h_values[hexa.lower()]
 
+    def draw_path(self, cord: str, path: list[tuple[int, int]], color: str):
+        initial_x = self.x
+        initial_y = self.y
+        temp: int = 0
+        for col in range(self.height):
+            #if (temp) == len(cord):
+            #    break
+            for row in range(self.width):
+                self.x = row * self.rect_w
+                self.y = col * self.rect_h
+                if (row, col) in path:
+                    self.draw_rect('red')
+                    #self.draw_south(color)
+                    #if (cord[temp] == 'S'):
+                    #self.draw_west(color)
+                    #if (cord[temp] == 'N'):
+                    #self.draw_north(color)
+                    #if (cord[temp] == 'E'):
+                    #self.draw_east(color)
+                    #if (cord[temp] == 'W'):
+                    temp += 1
+            
+        self.x = initial_x
+        self.y = initial_y
+
     def draw_maze(self, maze: str, color: str) -> None:
         width = self.width
         count = 0
@@ -141,7 +166,7 @@ class ml_graphic():
         self.x = 0
         self.y = 0
 
-    def run_program(self) -> None:
+    def run_program(self, cord: str, path: list[tuple[int, int]]) -> None:
         m = Mlx()
         mlx_ptr = m.mlx_init()
         window = m.mlx_new_window(
@@ -160,19 +185,17 @@ class ml_graphic():
             self.endian = "big"
         else:
             self.endian = "little"
-        """
-           POR CORRER O PROGRAMA NEXTA SECCAO
-        """
         bpp = self.bpp // 8
-        """self.draw_west('yellow')
-        self.draw_south('green')
-        self.draw_east('red')
-        self.draw_north('blue')"""
-        maze = self.get_maze("samples/ny.txt")
+        """Menu implementation"""
+        """print("=== A-MAZE-ing ===")
+        print("1. Re-generate a new maze")
+        print("2. Show / Hide the shortest path")
+        print("3. Rotate the wall colours")
+        print("4. Quit")
+        print(input("Choice? (1-4): _"))"""
+        maze = self.get_maze("maze.txt")
         self.draw_maze(maze, 'blue')
-        """for y in range(100):
-            for x in range(100):
-                m.mlx_pixel_put(mlx_ptr, window, x, y, 0xFFFF0000)"""
+        self.draw_path(cord, path, 'red')
         m.mlx_put_image_to_window(mlx_ptr, window, image, 0, 0)
         # m.mlx_key_hook(window, close_window, None)
         m.mlx_loop(mlx_ptr)

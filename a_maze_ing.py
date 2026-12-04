@@ -1,6 +1,7 @@
 import sys
 from typing import Any, Callable
 from mazegen.generator import MazeGenerator
+from display.l_graphic import ml_graphic
 
 
 def parse_int(value: str) -> int:
@@ -74,7 +75,8 @@ CONVERTERS: dict[str, Callable[[str], Any]] = {
     "EXIT": parse_coord,
     "OUTPUT_FILE": parse_str,
     "PERFECT": parse_bool,
-    "SEED": parse_int
+    "SEED": parse_int,
+    "WALL_SIZE": parse_int
 }
 REQUIRED: list[str] = [
     "WIDTH",
@@ -117,7 +119,7 @@ def parser(file: str) -> dict[str, Any]:
     for key in REQUIRED:
         if key not in raw:
             raise ValueError(f"missing key '{key}'")
-        config: dict[str, Any] = {"SEED": None}
+        config: dict[str, Any] = {"SEED": None, "WALL_SIZE": 42}
     for key, value in raw.items():
         try:
             config[key] = CONVERTERS[key](value)
@@ -143,6 +145,15 @@ if __name__ == "__main__":
         gen.generate()
         gen.save(config["OUTPUT_FILE"])
         print(gen.to_text())
+        config = {
+                'height': config["HEIGHT"],
+                'width': config["WIDTH"],
+                'x_size': config["WALL_SIZE"],
+                'y_size': config["WALL_SIZE"],
+            }
+        print(gen._path)
+        ml = ml_graphic(config)
+        ml.run_program(gen.solution, gen.solution_path)
 
     except (ValueError, OSError) as e:
         sys.stderr.write(f"\nError - {e}\n")
