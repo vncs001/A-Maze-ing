@@ -1,4 +1,5 @@
 #!python3
+"""Geracao do labirinto perfeito com DFS (recursive backtracker)."""
 from mazegen.maze import Matrix
 import random
 
@@ -19,6 +20,17 @@ def valid_directions(
         cord: tuple[int, int],
         map: Matrix
 ) -> list[str]:
+    """Lista as direcoes para vizinhos ainda nao visitados.
+
+    Args:
+        cord: Coordenada (x, y) da celula atual.
+        map: Labirinto.
+
+    Returns:
+        Direcoes ("North", "East", "South", "West") cujo vizinho esta
+        dentro da grade e ainda nao foi visitado. Celulas do 42 contam
+        como visitadas, entao nunca aparecem.
+    """
 
     x, y = cord
     height = map._height
@@ -47,6 +59,14 @@ def valid_directions(
 
 
 def oposite_wall(direction: str) -> str:
+    """Devolve a direcao oposta (ex.: "North" -> "South").
+
+    Args:
+        direction: "North", "East", "South" ou "West".
+
+    Returns:
+        A direcao oposta, usada para abrir a parede do lado do vizinho.
+    """
     oposite = {
         "North": "South",
         "East": "West",
@@ -57,6 +77,19 @@ def oposite_wall(direction: str) -> str:
 
 
 def dfs(entry: tuple[int, int], map: Matrix) -> None:
+    """Escava um labirinto perfeito a partir da entrada.
+
+    Usa uma pilha: avanca para um vizinho nao visitado sorteado, abrindo a
+    parede entre os dois, e volta (pop) quando nao ha mais vizinhos.
+    Termina quando todas as celulas alcancaveis foram visitadas.
+
+    Args:
+        entry: Coordenada (x, y) da celula inicial.
+        map: Labirinto ja construido (build), com todas as paredes fechadas.
+
+    Raises:
+        ValueError: Se a entrada estiver fora da grade.
+    """
     x, y = entry
 
     if not (0 <= x < map._width and 0 <= y < map._height):
