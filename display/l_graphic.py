@@ -18,6 +18,9 @@ class ml_graphic():
         self.x = 0
         self.y = 0
         self.endian: Literal["little", "big"] = "little"
+        self.wall_colors: list[str] = ['blue', 'cyan', 'magenta',
+                                       'purple', 'white', 'orange']
+        self.wall_index: int = 0
         self.started: bool = False
         self.show_path: bool = True
 
@@ -123,7 +126,7 @@ class ml_graphic():
     def render(self) -> None:
         black = self.colors('black').to_bytes(4, byteorder=self.endian)
         self.address[:] = black * (len(self.address) // 4)
-        self.draw_maze('blue')
+        self.draw_maze(self.wall_colors[self.wall_index])
         if self.show_path:
             self.draw_path('red')
         self.draw_cell(self.gen.entry, 'yellow')
@@ -143,6 +146,9 @@ class ml_graphic():
         if keycode == 114 and self.started:
             self.gen.seed = None
             self.gen.generate()
+            self.render()
+        if keycode == 99 and self.started:
+            self.wall_index = (self.wall_index + 1) % len(self.wall_colors)
             self.render()
 
     def on_close(self, param: Any) -> None:
