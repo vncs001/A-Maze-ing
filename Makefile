@@ -2,6 +2,7 @@ PYTHON		= python3
 MAIN		= a_maze_ing.py
 CONFIG		= config.txt
 DEPS		= flake8 mypy build
+MLX			= display/mlx-2.2/ubuntu/mlx-2.2-py3-none-any.whl
 
 MYPY_FLAGS	= --warn-return-any --warn-unused-ignores \
 			  --ignore-missing-imports --disallow-untyped-defs \
@@ -10,7 +11,7 @@ MYPY_FLAGS	= --warn-return-any --warn-unused-ignores \
 all: run
 
 install:
-	$(PYTHON) -m pip install $(DEPS)
+	$(PYTHON) -m pip install $(DEPS) $(MLX)
 
 run:
 	$(PYTHON) $(MAIN) $(CONFIG)
