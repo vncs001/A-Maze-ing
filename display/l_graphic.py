@@ -4,6 +4,7 @@ from mazegen import MazeGenerator
 from mazegen.generator import EAST, NORTH, SOUTH, WEST
 
 MENU_IMAGE = "display/images/MENU.png"
+INSTRUCTIONS_IMAGE = "display/images/INSTRUCTIONS.png"
 
 
 class ml_graphic():
@@ -14,7 +15,6 @@ class ml_graphic():
         self.rect_h = param['y_size']
         self.address: Any
         self.size_line = 0
-        self.bpp = 0
         self.x = 0
         self.y = 0
         self.endian: Literal["little", "big"] = "little"
@@ -130,9 +130,11 @@ class ml_graphic():
         if self.show_path:
             self.draw_path('red')
         self.draw_cell(self.gen.entry, 'yellow')
-        self.draw_cell(self.gen.exit, 'green')
+        self.m.mlx_clear_window(self.mlx_ptr, self.window)
         self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
-                                       self.image, 0, 0)
+                                       self.panel, 0, 0)
+        self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
+                                       self.image, self.panel_w, 0)
 
     def on_key(self, keycode: int, param: Any) -> None:
         if keycode == 65307:
@@ -172,13 +174,38 @@ class ml_graphic():
         self.menu_new_w = new_w
         self.menu_new_h = new_h
 
+    def scale_image(self, src_addr: Any, src_line: int, src_w: int,
+                    src_h: int, scale: float) -> tuple[Any, int, int]:
+        new_w = int(src_w * scale)
+        new_h = int(src_h * scale)
+        img = self.m.mlx_new_image(self.mlx_ptr, new_w, new_h)
+        dst_addr, _, dst_line, _ = self.m.mlx_get_data_addr(img)
+        for y in range(new_h):
+            sy = int(y / scale)
+            for x in range(new_w):
+                sx = int(x / scale)
+                src = sy * src_line + sx * 4
+                dst = y * dst_line + x * 4
+                dst_addr[dst:dst + 4] = src_addr[src:src + 4]
+        return img, new_w, new_h
+
     def run_program(self, gen: MazeGenerator) -> None:
         self.gen = gen
         self.m = Mlx()
         self.mlx_ptr = self.m.mlx_init()
+        maze_w = self.width * self.rect_w
+        maze_h = self.height * self.rect_h
+        panel_src, panel_w, panel_h = self.m.mlx_png_file_to_image(
+            self.mlx_ptr, INSTRUCTIONS_IMAGE)
+        if not panel_src:
+            raise OSError(f"image not found: {INSTRUCTIONS_IMAGE}")
+        p_addr, _, p_line, _ = self.m.mlx_get_data_addr(panel_src)
+        self.panel, self.panel_w, _ = self.scale_image(
+            p_addr, p_line, panel_w, panel_h, maze_h / panel_h)
+        self.win_w = self.panel_w + maze_w
         self.window = self.m.mlx_new_window(
                 self.mlx_ptr,
-                self.width * self.rect_w,
+                self.win_w,
                 self.height * self.rect_h, "Amazing"
                 )
         self.image = self.m.mlx_new_image(
@@ -198,19 +225,22 @@ class ml_graphic():
         src_addr, _, self.menu_line, _ = self.m.mlx_get_data_addr(
             self.menu_src)
         self.menu_addr = src_addr
-        self.scale_menu()
-        bpp = self.bpp // 8
-        # self.draw_maze('blue')
-        # self.draw_path('red')
-        # self.draw_cell(self.gen.entry, 'yellow')
-        # self.draw_cell(self.gen.exit, 'green')
-        self.render()
-        x = (self.width * self.rect_w - self.menu_new_w) // 2
-        y = (self.height * self.rect_h - self.menu_new_h) // 2
+
+        # win_w = self.width * self.rect_w
+        # win_h = self.height * self.rect_h
+        # scale = min(win_w / self.menu_w, win_h / self.menu_h)
+        # self.menu, self.menu_new_w, self.menu_new_h = self.scale_image(
+        #     self.menu_addr, self.menu_line, self.menu_w, self.menu_h, scale)
+        # bpp = self.bpp // 8
+        # x = (self.width * self.rect_w - self.menu_new_w) // 2
+        # y = (self.height * self.rect_h - self.menu_new_h) // 2
+        scale = min(self.win_w / self.menu_w, maze_h / self.menu_h)
+        self.menu, self.menu_new_w, self.menu_new_h = self.scale_image(
+            self.menu_addr, self.menu_line, self.menu_w, self.menu_h, scale)
+        x = (self.win_w - self.menu_new_w) // 2
+        y = (maze_h - self.menu_new_h) // 2
         self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
                                        self.menu, x, y)
-        # self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
-        #                                self.image, 0, 0)
         self.m.mlx_key_hook(self.window, self.on_key, None)
         self.m.mlx_hook(self.window, 33, 0, self.on_close, None)
         self.m.mlx_loop(self.mlx_ptr)
