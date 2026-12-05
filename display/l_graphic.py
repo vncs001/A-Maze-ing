@@ -117,28 +117,32 @@ class ml_graphic():
           }
         return h_values[hexa.lower()]
 
-    def draw_path(self, cord: str, path: list[tuple[int, int]], color: str):
+    def draw_path(
+            self,
+            cord: str,
+            path: list[tuple[int, int]],
+            color: str) -> None:
         initial_x = self.x
         initial_y = self.y
         temp: int = 0
         for col in range(self.height):
-            #if (temp) == len(cord):
+            # if (temp) == len(cord):
             #    break
             for row in range(self.width):
                 self.x = row * self.rect_w
                 self.y = col * self.rect_h
                 if (row, col) in path:
                     self.draw_rect('red')
-                    #self.draw_south(color)
-                    #if (cord[temp] == 'S'):
-                    #self.draw_west(color)
-                    #if (cord[temp] == 'N'):
-                    #self.draw_north(color)
-                    #if (cord[temp] == 'E'):
-                    #self.draw_east(color)
-                    #if (cord[temp] == 'W'):
+                    # self.draw_south(color)
+                    # if (cord[temp] == 'S'):
+                    # self.draw_west(color)
+                    # if (cord[temp] == 'N'):
+                    # self.draw_north(color)
+                    # if (cord[temp] == 'E'):
+                    # self.draw_east(color)
+                    # if (cord[temp] == 'W'):
                     temp += 1
-            
+
         self.x = initial_x
         self.y = initial_y
 
@@ -202,14 +206,6 @@ class ml_graphic():
         m.mlx_destroy_window(mlx_ptr)
 
 
-config = {
-    'height': 20,
-    'width': 25,
-    'x_size': 29,
-    'y_size': 29,
-}
-
-
 """def close_window(keycode):
     if keycode == 65307:
         m.mlx_loop_exit(mlx_ptr)"""
@@ -232,13 +228,7 @@ config = {
 except RuntimeError as e:
     print(e)"""
 
-if __name__ == "__main__":
-    ml = ml_graphic(config)
 
-    # ls = ml.array_matrix('mask.txt')
-    ml.run_program()
-# for i in ls:
-#    print(i)
 """print("Tipo de dado: ", type(0xFF0000))"""
 
 

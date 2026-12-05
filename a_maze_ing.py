@@ -1,7 +1,6 @@
 import sys
 from typing import Any, Callable
 from mazegen.generator import MazeGenerator
-from display.l_graphic import ml_graphic
 
 
 def parse_int(value: str) -> int:
@@ -145,6 +144,7 @@ if __name__ == "__main__":
         gen.generate()
         gen.save(config["OUTPUT_FILE"])
         print(gen.to_text())
+        from display.l_graphic import ml_graphic
         config = {
                 'height': config["HEIGHT"],
                 'width': config["WIDTH"],
