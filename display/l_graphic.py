@@ -1,5 +1,7 @@
 from mlx import Mlx
 from typing import Any, Literal
+from mazegen import MazeGenerator
+from mazegen.generator import EAST, NORTH, SOUTH, WEST
 
 MENU_IMAGE = "display/images/MENU.png"
 
@@ -32,6 +34,14 @@ class ml_graphic():
            'white':   0xFFFFFFFF
         }
         return self.l_colors[color]
+
+    def draw_cell(self, cord: tuple[int, int], color: str) -> None:
+        x, y = cord
+        self.x = x * self.rect_w
+        self.y = y * self.rect_h
+        self.draw_rect(color)
+        self.x = 0
+        self.y = 0
 
     def draw_west(self, color: str) -> None:
         bpp = self.bpp // 8
@@ -83,73 +93,28 @@ class ml_graphic():
                 offset = (row * self.size_line) + (col * bpp)
                 self.address[offset: offset + bpp] = color_bytes
 
-    def get_maze(self, maze: str) -> str:
-        res: str
-        with open(maze, "r") as file:
-            res = file.read()
-        # Apenas a grade: para na linha vazia (antes de entry/exit/caminho)
-        res = res.split("\n\n")[0]
-        return res.replace("\n", "").replace(" ", "")
-
-    def hexa_decoder(self, hexa: str) -> str:
-        h_values = {
-               "0": "0000", "1": "0001", "2": "0010", "3": "0011", "4": "0100",
-               "5": "0101", "6": "0110", "7": "0111", "8": "1000", "9": "1001",
-               "a": "1010", "b": "1011", "c": "1100", "d": "1101", "e": "1110",
-               "f": "1111"
-          }
-        return h_values[hexa.lower()]
-
-    def draw_path(
-            self,
-            cord: str,
-            path: list[tuple[int, int]],
-            color: str) -> None:
-        initial_x = self.x
-        initial_y = self.y
-        temp: int = 0
-        for col in range(self.height):
-            # if (temp) == len(cord):
-            #    break
-            for row in range(self.width):
-                self.x = row * self.rect_w
-                self.y = col * self.rect_h
-                if (row, col) in path:
-                    self.draw_rect(color)
-                    # if (cord[temp] == 'S'):
-                    #     self.draw_south(color)
-                    # if (cord[temp] == 'N'):
-                    #     self.draw_west(color)
-                    # if (cord[temp] == 'E'):
-                    #     self.draw_north(color)
-                    # if (cord[temp] == 'W'):
-                    #     self.draw_east(color)
-                    temp += 1
-
-        self.x = initial_x
-        self.y = initial_y
-
-    def draw_maze(self, maze: str, color: str) -> None:
-        width = self.width
-        count = 0
+    def draw_path(self, color: str) -> None:
+        path = self.gen.solution_path
+        for x, y in path:
+            self.x = x * self.rect_w
+            self.y = y * self.rect_h
+            self.draw_rect(color)
         self.x = 0
         self.y = 0
-        for i in range(self.height):
-            for j in range(width):
-                count = i * width + j
-                if count >= len(maze):
-                    return
-                self.x = j * self.rect_w
-                self.y = i * self.rect_h
-                temp: str = self.hexa_decoder(maze[count])
-                if (temp[2] == "1"):
-                    self.draw_east(color)
-                if (temp[1] == "1"):
-                    self.draw_south(color)
-                if (temp[0] == "1"):
-                    self.draw_west(color)
-                if (temp[3] == "1"):
+
+    def draw_maze(self, color: str) -> None:
+        for y, row in enumerate(self.gen.grid):
+            for x, cell in enumerate(row):
+                self.x = x * self.rect_w
+                self.y = y * self.rect_h
+                if cell & NORTH:
                     self.draw_north(color)
+                if cell & EAST:
+                    self.draw_east(color)
+                if cell & SOUTH:
+                    self.draw_south(color)
+                if cell & WEST:
+                    self.draw_west(color)
         self.x = 0
         self.y = 0
 
@@ -183,7 +148,8 @@ class ml_graphic():
         self.menu_new_w = new_w
         self.menu_new_h = new_h
 
-    def run_program(self, cord: str, path: list[tuple[int, int]]) -> None:
+    def run_program(self, gen: MazeGenerator) -> None:
+        self.gen = gen
         self.m = Mlx()
         self.mlx_ptr = self.m.mlx_init()
         self.window = self.m.mlx_new_window(
@@ -195,7 +161,6 @@ class ml_graphic():
             self.mlx_ptr, self.width * self.rect_w, self.height * self.rect_h)
         addr, bpp, size_line, endian = self.m.mlx_get_data_addr(self.image)
         self.address = memoryview(addr).cast('B')
-        # print("Tipo = ", type(addr))
         self.bpp = bpp
         self.size_line = size_line
         if (endian == 1):
@@ -211,16 +176,10 @@ class ml_graphic():
         self.menu_addr = src_addr
         self.scale_menu()
         bpp = self.bpp // 8
-        """Menu implementation"""
-        """print("=== A-MAZE-ing ===")
-        print("1. Re-generate a new maze")
-        print("2. Show / Hide the shortest path")
-        print("3. Rotate the wall colours")
-        print("4. Quit")
-        print(input("Choice? (1-4): _"))"""
-        maze = self.get_maze("maze.txt")
-        self.draw_maze(maze, 'blue')
-        self.draw_path(cord, path, 'red')
+        self.draw_maze('blue')
+        self.draw_path('red')
+        self.draw_cell(self.gen.entry, 'green')
+        self.draw_cell(self.gen.exit, 'yellow')
         x = (self.width * self.rect_w - self.menu_new_w) // 2
         y = (self.height * self.rect_h - self.menu_new_h) // 2
         self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
@@ -231,3 +190,10 @@ class ml_graphic():
         self.m.mlx_hook(self.window, 33, 0, self.on_close, None)
         self.m.mlx_loop(self.mlx_ptr)
         self.m.mlx_destroy_window(self.mlx_ptr, self.window)
+        """Menu implementation"""
+        """print("=== A-MAZE-ing ===")
+        print("1. Re-generate a new maze")
+        print("2. Show / Hide the shortest path")
+        print("3. Rotate the wall colours")
+        print("4. Quit")
+        print(input("Choice? (1-4): _"))"""

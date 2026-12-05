@@ -153,7 +153,7 @@ if __name__ == "__main__":
             }
         print(gen._path)
         ml = ml_graphic(config)
-        ml.run_program(gen.solution, gen.solution_path)
+        ml.run_program(gen)
 
     except (ValueError, OSError) as e:
         sys.stderr.write(f"\nError - {e}\n")
