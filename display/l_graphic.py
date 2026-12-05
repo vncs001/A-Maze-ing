@@ -19,6 +19,7 @@ class ml_graphic():
         self.y = 0
         self.endian: Literal["little", "big"] = "little"
         self.started: bool = False
+        self.show_path: bool = True
 
     def colors(self, color: str) -> int:
         self.l_colors = {
@@ -31,6 +32,7 @@ class ml_graphic():
            'orange':  0xFFFF8000,
            'purple':  0xFF8000FF,
            'pink':    0xFFFF69B4,
+           'black':   0xFF000000,
            'white':   0xFFFFFFFF
         }
         return self.l_colors[color]
@@ -118,14 +120,26 @@ class ml_graphic():
         self.x = 0
         self.y = 0
 
+    def render(self) -> None:
+        black = self.colors('black').to_bytes(4, byteorder=self.endian)
+        self.address[:] = black * (len(self.address) // 4)
+        self.draw_maze('blue')
+        if self.show_path:
+            self.draw_path('red')
+        self.draw_cell(self.gen.entry, 'yellow')
+        self.draw_cell(self.gen.exit, 'green')
+        self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
+                                       self.image, 0, 0)
+
     def on_key(self, keycode: int, param: Any) -> None:
         if keycode == 65307:
             self.m.mlx_loop_exit(self.mlx_ptr)
         if keycode == 32 and not self.started:
             self.started = True
-            self.m.mlx_clear_window(self.mlx_ptr, self.window)
-            self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
-                                           self.image, 0, 0)
+            self.render()
+        if keycode == 112 and self.started:
+            self.show_path = not self.show_path
+            self.render()
 
     def on_close(self, param: Any) -> None:
         self.m.mlx_loop_exit(self.mlx_ptr)
@@ -176,10 +190,11 @@ class ml_graphic():
         self.menu_addr = src_addr
         self.scale_menu()
         bpp = self.bpp // 8
-        self.draw_maze('blue')
-        self.draw_path('red')
-        self.draw_cell(self.gen.entry, 'green')
-        self.draw_cell(self.gen.exit, 'yellow')
+        # self.draw_maze('blue')
+        # self.draw_path('red')
+        # self.draw_cell(self.gen.entry, 'yellow')
+        # self.draw_cell(self.gen.exit, 'green')
+        self.render()
         x = (self.width * self.rect_w - self.menu_new_w) // 2
         y = (self.height * self.rect_h - self.menu_new_h) // 2
         self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
