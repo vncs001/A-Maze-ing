@@ -1,21 +1,54 @@
+"""Exibicao grafica do labirinto com a MiniLibX (MLX)."""
 from mlx import Mlx
 from typing import Any, Literal
+from mazegen import MazeGenerator
+from mazegen.generator import EAST, NORTH, SOUTH, WEST
+
+MENU_IMAGE = "display/images/MENU.png"
+INSTRUCTIONS_IMAGE = "display/images/INSTRUCTIONS.png"
 
 
 class ml_graphic():
+    """Janela da MLX que desenha o labirinto e trata as teclas.
+
+    Attributes:
+        gen: Gerador com o labirinto atual.
+        started: False enquanto o menu inicial esta na tela.
+        show_path: True se o caminho esta visivel.
+        wall_colors: Cores das paredes, trocadas com a tecla C.
+        wall_index: Indice da cor atual em wall_colors.
+    """
     def __init__(self, param: dict):
+        """Guarda o tamanho do labirinto e o estado inicial da tela.
+
+        Args:
+            param: Dicionario com 'width' e 'height' (em celulas) e
+                'x_size' e 'y_size' (tamanho de cada celula em pixels).
+        """
         self.height = param['height']
         self.width = param['width']
         self.rect_w = param['x_size']
         self.rect_h = param['y_size']
         self.address: Any
         self.size_line = 0
-        self.bpp = 0
         self.x = 0
         self.y = 0
         self.endian: Literal["little", "big"] = "little"
+        self.wall_colors: list[str] = ['blue', 'cyan', 'magenta',
+                                       'purple', 'white', 'orange']
+        self.wall_index: int = 0
+        self.started: bool = False
+        self.show_path: bool = True
 
     def colors(self, color: str) -> int:
+        """Converte o nome de uma cor no valor ARGB usado pela MLX.
+
+        Args:
+            color: Nome da cor (ex.: "blue").
+
+        Returns:
+            A cor como inteiro 0xAARRGGBB (alfa 0xFF = opaco).
+        """
         self.l_colors = {
            'red':     0xFFFF0000,
            'green':   0xFF00FF00,
@@ -26,11 +59,27 @@ class ml_graphic():
            'orange':  0xFFFF8000,
            'purple':  0xFF8000FF,
            'pink':    0xFFFF69B4,
+           'black':   0xFF000000,
            'white':   0xFFFFFFFF
         }
         return self.l_colors[color]
 
+    def draw_cell(self, cord: tuple[int, int], color: str) -> None:
+        """Pinta o quadrado de destaque de uma celula (entrada, saida).
+
+        Args:
+            cord: Coordenada (x, y) da celula, em celulas.
+            color: Nome da cor.
+        """
+        x, y = cord
+        self.x = x * self.rect_w
+        self.y = y * self.rect_h
+        self.draw_rect(color)
+        self.x = 0
+        self.y = 0
+
     def draw_west(self, color: str) -> None:
+        """Desenha a parede oeste da celula em (self.x, self.y)."""
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(bpp, byteorder=self.endian)
         offset = self.x * bpp
@@ -39,6 +88,7 @@ class ml_graphic():
             self.address[start: start + bpp] = color_bytes
 
     def draw_east(self, color: str) -> None:
+        """Desenha a parede leste da celula em (self.x, self.y)."""
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(
             bpp,
@@ -50,6 +100,7 @@ class ml_graphic():
             self.address[start: start + bpp] = color_bytes
 
     def draw_north(self,  color: str) -> None:
+        """Desenha a parede norte da celula em (self.x, self.y)."""
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(
             bpp,
@@ -61,6 +112,7 @@ class ml_graphic():
             self.address[start: start + bpp] = color_bytes
 
     def draw_south(self,  color: str) -> None:
+        """Desenha a parede sul da celula em (self.x, self.y)."""
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(
             bpp,
@@ -72,197 +124,220 @@ class ml_graphic():
             self.address[start: start + bpp] = color_bytes
 
     def draw_rect(self, color: str) -> None:
+        """Pinta um quadrado (1/4 da celula) no canto de (self.x, self.y).
+
+        Usado para marcar o caminho, a entrada e a saida.
+        """
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(bpp, byteorder=self.endian)
-
-        for row in range(self.y, self.y + self.height):
-            for col in range(self.x, self.x + self.width):
+        size_w = self.rect_w // 2
+        size_h = self.rect_h // 2
+        start_x = self.x + (self.rect_w - size_w) // 2
+        start_y = self.y + (self.rect_h - size_h) // 2
+        for row in range(start_y, start_y + size_h):
+            for col in range(start_x, start_x + size_w):
                 offset = (row * self.size_line) + (col * bpp)
                 self.address[offset: offset + bpp] = color_bytes
 
-    """def array_matrix(self, matrix: str) -> list:
-        array: list = []
-        m_content: list
-        with open(matrix, "r") as mt:
-            m_content = mt.read().split('\n')
-        for line in m_content:
-            temp: list = []
-            for index in range(len(line)):
-                temp.append(int(line[index]))
-            array.append(temp)
-        return array
+    def draw_path(self, color: str) -> None:
+        """Marca na imagem todas as celulas do menor caminho.
 
-    def draw_42(self, mask: str):
-        pass
-
-    def drawpath(self, path_mask: str):
-        pass
-
-    def draw_maze(self, file: str):
-        pass"""
-    def get_maze(self, maze: str) -> str:
-        res: str
-        with open(maze, "r") as file:
-            res = file.read()
-        # Apenas a grade: para na linha vazia (antes de entry/exit/caminho)
-        res = res.split("\n\n")[0]
-        return res.replace("\n", "").replace(" ", "")
-
-    def hexa_decoder(self, hexa: str) -> str:
-        h_values = {
-               "0": "0000", "1": "0001", "2": "0010", "3": "0011", "4": "0100",
-               "5": "0101", "6": "0110", "7": "0111", "8": "1000", "9": "1001",
-               "a": "1010", "b": "1011", "c": "1100", "d": "1101", "e": "1110",
-               "f": "1111"
-          }
-        return h_values[hexa.lower()]
-
-    def draw_maze(self, maze: str, color: str) -> None:
-        width = self.width
-        count = 0
+        Args:
+            color: Nome da cor do caminho.
+        """
+        path = self.gen.solution_path
+        for x, y in path:
+            self.x = x * self.rect_w
+            self.y = y * self.rect_h
+            self.draw_rect(color)
         self.x = 0
         self.y = 0
-        for i in range(self.height):
-            for j in range(width):
-                count = i * width + j
-                if count >= len(maze):
-                    return
-                self.x = j * self.rect_w
-                self.y = i * self.rect_h
-                temp: str = self.hexa_decoder(maze[count])
-                if (temp[2] == "1"):
-                    self.draw_east(color)
-                if (temp[1] == "1"):
-                    self.draw_south(color)
-                if (temp[0] == "1"):
-                    self.draw_west(color)
-                if (temp[3] == "1"):
+
+    def draw_maze(self, color: str) -> None:
+        """Desenha as paredes fechadas de todas as celulas do gen.grid.
+
+        Args:
+            color: Nome da cor das paredes.
+        """
+        for y, row in enumerate(self.gen.grid):
+            for x, cell in enumerate(row):
+                self.x = x * self.rect_w
+                self.y = y * self.rect_h
+                if cell & NORTH:
                     self.draw_north(color)
+                if cell & EAST:
+                    self.draw_east(color)
+                if cell & SOUTH:
+                    self.draw_south(color)
+                if cell & WEST:
+                    self.draw_west(color)
         self.x = 0
         self.y = 0
 
-    def run_program(self) -> None:
-        m = Mlx()
-        mlx_ptr = m.mlx_init()
-        window = m.mlx_new_window(
-                mlx_ptr,
-                self.width * self.rect_w,
+    def draw_pattern(self, color: str) -> None:
+        """Pinta por inteiro as celulas do padrao 42.
+
+        As celulas do 42 sao as unicas com as 4 paredes fechadas.
+
+        Args:
+            color: Nome da cor do padrao.
+        """
+        closed = NORTH | EAST | SOUTH | WEST
+        for y, row in enumerate(self.gen.grid):
+            for x, cell in enumerate(row):
+                if cell == closed:
+                    self.x = x * self.rect_w
+                    self.y = y * self.rect_h
+                    self.draw_block(color)
+        self.x = 0
+        self.y = 0
+
+    def draw_block(self, color: str) -> None:
+        """Pinta a celula inteira em (self.x, self.y).
+
+        Args:
+            color: Nome da cor.
+        """
+        bpp = self.bpp // 8
+        color_bytes = self.colors(color).to_bytes(bpp, byteorder=self.endian)
+        for row in range(self.y, self.y + self.rect_h):
+            for col in range(self.x, self.x + self.rect_w):
+                offset = (row * self.size_line) + (col * bpp)
+                self.address[offset: offset + bpp] = color_bytes
+
+    def render(self) -> None:
+        """Redesenha tudo do zero e mostra na janela.
+
+        Limpa a imagem com preto opaco, desenha paredes, padrao 42, caminho
+        (se visivel), entrada e saida, e coloca o painel de instrucoes a
+        esquerda e o labirinto a direita.
+        """
+        black = self.colors('black').to_bytes(4, byteorder=self.endian)
+        self.address[:] = black * (len(self.address) // 4)
+        self.draw_maze(self.wall_colors[self.wall_index])
+        next_index = (self.wall_index + 1) % len(self.wall_colors)
+        self.draw_pattern(self.wall_colors[next_index])
+        if self.show_path:
+            self.draw_path('red')
+        self.draw_cell(self.gen.entry, 'yellow')
+        self.draw_cell(self.gen.exit, 'green')
+        self.m.mlx_clear_window(self.mlx_ptr, self.window)
+        self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
+                                       self.panel, 0, 0)
+        self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
+                                       self.image, self.panel_w, 0)
+
+    def on_key(self, keycode: int, param: Any) -> None:
+        """Trata as teclas: ESC sai, SPACE inicia, P, R e C no labirinto.
+
+        Args:
+            keycode: Codigo X11 da tecla (ESC=65307, SPACE=32, P=112,
+                R=114, C=99).
+            param: Valor extra passado pela MLX (nao usado).
+        """
+        if keycode == 65307:
+            self.m.mlx_loop_exit(self.mlx_ptr)
+        if keycode == 32 and not self.started:
+            self.started = True
+            self.render()
+        if keycode == 112 and self.started:
+            self.show_path = not self.show_path
+            self.render()
+        if keycode == 114 and self.started:
+            self.gen.seed = None
+            self.gen.generate()
+            self.render()
+        if keycode == 99 and self.started:
+            self.wall_index = (self.wall_index + 1) % len(self.wall_colors)
+            self.render()
+
+    def on_close(self, param: Any) -> None:
+        """Encerra o loop quando a janela e fechada pelo botao X.
+
+        Args:
+            param: Valor extra passado pela MLX (nao usado).
+        """
+        self.m.mlx_loop_exit(self.mlx_ptr)
+
+    def scale_image(self, src_addr: Any, src_line: int, src_w: int,
+                    src_h: int, scale: float) -> tuple[Any, int, int]:
+        """Cria uma copia redimensionada de uma imagem (vizinho mais proximo).
+
+        Args:
+            src_addr: Bytes da imagem original.
+            src_line: Bytes por linha da imagem original.
+            src_w: Largura da imagem original.
+            src_h: Altura da imagem original.
+            scale: Fator de escala (ex.: 0.5 = metade).
+
+        Returns:
+            A imagem nova, sua largura e sua altura.
+        """
+        new_w = int(src_w * scale)
+        new_h = int(src_h * scale)
+        img = self.m.mlx_new_image(self.mlx_ptr, new_w, new_h)
+        dst_addr, _, dst_line, _ = self.m.mlx_get_data_addr(img)
+        for y in range(new_h):
+            sy = int(y / scale)
+            for x in range(new_w):
+                sx = int(x / scale)
+                src = sy * src_line + sx * 4
+                dst = y * dst_line + x * 4
+                dst_addr[dst:dst + 4] = src_addr[src:src + 4]
+        return img, new_w, new_h
+
+    def run_program(self, gen: MazeGenerator) -> None:
+        """Abre a janela, mostra o menu inicial e entra no loop da MLX.
+
+        Args:
+            gen: Gerador ja com um labirinto gerado.
+
+        Raises:
+            OSError: Se uma das imagens (menu ou painel) nao for encontrada.
+        """
+        self.gen = gen
+        self.m = Mlx()
+        self.mlx_ptr = self.m.mlx_init()
+        maze_w = self.width * self.rect_w
+        maze_h = self.height * self.rect_h
+        panel_src, panel_w, panel_h = self.m.mlx_png_file_to_image(
+            self.mlx_ptr, INSTRUCTIONS_IMAGE)
+        if not panel_src:
+            raise OSError(f"image not found: {INSTRUCTIONS_IMAGE}")
+        p_addr, _, p_line, _ = self.m.mlx_get_data_addr(panel_src)
+        self.panel, self.panel_w, _ = self.scale_image(
+            p_addr, p_line, panel_w, panel_h, maze_h / panel_h)
+        self.win_w = self.panel_w + maze_w
+        self.window = self.m.mlx_new_window(
+                self.mlx_ptr,
+                self.win_w,
                 self.height * self.rect_h, "Amazing"
                 )
-        image = m.mlx_new_image(
-            mlx_ptr, self.width * self.rect_w, self.height * self.rect_h)
-        addr, bpp, size_line, endian = m.mlx_get_data_addr(image)
+        self.image = self.m.mlx_new_image(
+            self.mlx_ptr, self.width * self.rect_w, self.height * self.rect_h)
+        addr, bpp, size_line, endian = self.m.mlx_get_data_addr(self.image)
         self.address = memoryview(addr).cast('B')
-        print("Tipo = ", type(addr))
         self.bpp = bpp
         self.size_line = size_line
         if (endian == 1):
             self.endian = "big"
         else:
             self.endian = "little"
-        """
-           POR CORRER O PROGRAMA NEXTA SECCAO
-        """
-        bpp = self.bpp // 8
-        """self.draw_west('yellow')
-        self.draw_south('green')
-        self.draw_east('red')
-        self.draw_north('blue')"""
-        maze = self.get_maze("samples/ny.txt")
-        self.draw_maze(maze, 'blue')
-        """for y in range(100):
-            for x in range(100):
-                m.mlx_pixel_put(mlx_ptr, window, x, y, 0xFFFF0000)"""
-        m.mlx_put_image_to_window(mlx_ptr, window, image, 0, 0)
-        # m.mlx_key_hook(window, close_window, None)
-        m.mlx_loop(mlx_ptr)
-        m.mlx_destroy_window(mlx_ptr)
-
-
-config = {
-    'height': 20,
-    'width': 25,
-    'x_size': 29,
-    'y_size': 29,
-}
-
-
-"""def close_window(keycode):
-    if keycode == 65307:
-        m.mlx_loop_exit(mlx_ptr)"""
-
-
-"""----------------------------ZONA DE TESTES----------------------------"""
-"""try:
-    m = Mlx()
-    mlx_ptr = m.mlx_init()
-    window = m.mlx_new_window(
-        mlx_ptr, config['width'], config['height'], "Amazing")
-
-    image = m.mlx_new_image(mlx_ptr, config['width'], config['height'])
-    addr, bpp, size_line, endian = m.mlx_get_data_addr(image)
-    Por executar as funcoes North, East, West and East
-    m.mlx_put_image_to_window(mlx_ptr, window, image, 0, 0)
-    m.mlx_key_hook(window, close_window, None)
-    m.mlx_loop(mlx_ptr)
-    m.mlx_destroy_window(mlx_ptr)
-except RuntimeError as e:
-    print(e)"""
-
-if __name__ == "__main__":
-    ml = ml_graphic(config)
-
-    # ls = ml.array_matrix('mask.txt')
-    ml.run_program()
-# for i in ls:
-#    print(i)
-"""print("Tipo de dado: ", type(0xFF0000))"""
-
-
-"""
-import pygame
-
-
-class maze_graphics():
-    def get_maze(self, maze: str) -> str:
-        res: str
-        with open(maze, "r") as file:
-            res = file.read()
-        return res.replace("\n", "").replace(" ", "")
-
-    def hexa_decoder(self, hexa: str) -> str:
-        h_values = {
-           "0": "0000", "1": "0001", "2": "0010", "3": "0011", "4": "0100",
-           "5": "0101", "6": "0110", "7": "0111", "8": "1000", "9": "1001",
-           "a": "1010", "b": "1011", "c": "1100", "d": "1101", "e": "1110",
-           "f": "1111"
-        }
-        return h_values[hexa]
-
-    def draw_maze(self, maze: str, color: str) -> None:
-        width = self.param["width"]
-        count = 0
-        x = 0
-        y = 0
-        cl = self.color(color)
-        self.draw_retangles("green")
-        for i in range(self.param["height"]):
-            for j in range(width):
-                count = i * width + j
-                if count >= len(maze):
-                    return
-                x = j * self.rect_w
-                y = i * self.rect_h
-                temp: str = self.hexa_decoder(maze[count])
-                if (temp[2] == "1"):
-                    # East
-                if (temp[1] == "1"):
-                    # South
-                if (temp[0] == "1"):
-                    # West
-                if (temp[3] == "1"):
-                    # North
-
-
-
-"""
+        self.menu_src, self.menu_w, self.menu_h = self.m.mlx_png_file_to_image(
+            self.mlx_ptr, MENU_IMAGE)
+        if not self.menu_src:
+            raise OSError(f"menu image not found: {MENU_IMAGE}")
+        src_addr, _, self.menu_line, _ = self.m.mlx_get_data_addr(
+            self.menu_src)
+        self.menu_addr = src_addr
+        scale = min(self.win_w / self.menu_w, maze_h / self.menu_h)
+        self.menu, self.menu_new_w, self.menu_new_h = self.scale_image(
+            self.menu_addr, self.menu_line, self.menu_w, self.menu_h, scale)
+        x = (self.win_w - self.menu_new_w) // 2
+        y = (maze_h - self.menu_new_h) // 2
+        self.m.mlx_put_image_to_window(self.mlx_ptr, self.window,
+                                       self.menu, x, y)
+        self.m.mlx_key_hook(self.window, self.on_key, None)
+        self.m.mlx_hook(self.window, 33, 0, self.on_close, None)
+        self.m.mlx_loop(self.mlx_ptr)
+        self.m.mlx_destroy_window(self.mlx_ptr, self.window)

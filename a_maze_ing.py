@@ -74,7 +74,8 @@ CONVERTERS: dict[str, Callable[[str], Any]] = {
     "EXIT": parse_coord,
     "OUTPUT_FILE": parse_str,
     "PERFECT": parse_bool,
-    "SEED": parse_int
+    "SEED": parse_int,
+    "WALL_SIZE": parse_int
 }
 REQUIRED: list[str] = [
     "WIDTH",
@@ -117,7 +118,7 @@ def parser(file: str) -> dict[str, Any]:
     for key in REQUIRED:
         if key not in raw:
             raise ValueError(f"missing key '{key}'")
-        config: dict[str, Any] = {"SEED": None}
+        config: dict[str, Any] = {"SEED": None, "WALL_SIZE": 42}
     for key, value in raw.items():
         try:
             config[key] = CONVERTERS[key](value)
@@ -142,7 +143,15 @@ if __name__ == "__main__":
                             seed=config["SEED"])
         gen.generate()
         gen.save(config["OUTPUT_FILE"])
-        print(gen.to_text())
+        from display.l_graphic import ml_graphic
+        display_config = {
+                'height': config["HEIGHT"],
+                'width': config["WIDTH"],
+                'x_size': config["WALL_SIZE"],
+                'y_size': config["WALL_SIZE"],
+            }
+        ml = ml_graphic(display_config)
+        ml.run_program(gen)
 
     except (ValueError, OSError) as e:
         sys.stderr.write(f"\nError - {e}\n")
