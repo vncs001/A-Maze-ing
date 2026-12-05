@@ -144,13 +144,13 @@ if __name__ == "__main__":
         gen.generate()
         gen.save(config["OUTPUT_FILE"])
         from display.l_graphic import ml_graphic
-        config = {
+        display_config = {
                 'height': config["HEIGHT"],
                 'width': config["WIDTH"],
                 'x_size': config["WALL_SIZE"],
                 'y_size': config["WALL_SIZE"],
             }
-        ml = ml_graphic(config)
+        ml = ml_graphic(display_config)
         ml.run_program(gen)
 
     except (ValueError, OSError) as e:

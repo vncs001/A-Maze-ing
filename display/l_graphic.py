@@ -177,24 +177,6 @@ class ml_graphic():
     def on_close(self, param: Any) -> None:
         self.m.mlx_loop_exit(self.mlx_ptr)
 
-    def scale_menu(self) -> None:
-        win_w = self.width * self.rect_w
-        win_h = self.height * self.rect_h
-        scale = min(win_w / self.menu_w, win_h / self.menu_h)
-        new_w = int(self.menu_w * scale)
-        new_h = int(self.menu_h * scale)
-        self.menu = self.m.mlx_new_image(self.mlx_ptr, new_w, new_h)
-        dst_addr, _, dst_line, _ = self.m.mlx_get_data_addr(self.menu)
-        for y in range(new_h):
-            sy = int(y / scale)
-            for x in range(new_w):
-                sx = int(x / scale)
-                src = sy * self.menu_line + sx * 4
-                dst = y * dst_line + x * 4
-                dst_addr[dst:dst + 4] = self.menu_addr[src:src + 4]
-        self.menu_new_w = new_w
-        self.menu_new_h = new_h
-
     def scale_image(self, src_addr: Any, src_line: int, src_w: int,
                     src_h: int, scale: float) -> tuple[Any, int, int]:
         new_w = int(src_w * scale)
@@ -246,15 +228,6 @@ class ml_graphic():
         src_addr, _, self.menu_line, _ = self.m.mlx_get_data_addr(
             self.menu_src)
         self.menu_addr = src_addr
-
-        # win_w = self.width * self.rect_w
-        # win_h = self.height * self.rect_h
-        # scale = min(win_w / self.menu_w, win_h / self.menu_h)
-        # self.menu, self.menu_new_w, self.menu_new_h = self.scale_image(
-        #     self.menu_addr, self.menu_line, self.menu_w, self.menu_h, scale)
-        # bpp = self.bpp // 8
-        # x = (self.width * self.rect_w - self.menu_new_w) // 2
-        # y = (self.height * self.rect_h - self.menu_new_h) // 2
         scale = min(self.win_w / self.menu_w, maze_h / self.menu_h)
         self.menu, self.menu_new_w, self.menu_new_h = self.scale_image(
             self.menu_addr, self.menu_line, self.menu_w, self.menu_h, scale)
@@ -266,10 +239,3 @@ class ml_graphic():
         self.m.mlx_hook(self.window, 33, 0, self.on_close, None)
         self.m.mlx_loop(self.mlx_ptr)
         self.m.mlx_destroy_window(self.mlx_ptr, self.window)
-        """Menu implementation"""
-        """print("=== A-MAZE-ing ===")
-        print("1. Re-generate a new maze")
-        print("2. Show / Hide the shortest path")
-        print("3. Rotate the wall colours")
-        print("4. Quit")
-        print(input("Choice? (1-4): _"))"""
