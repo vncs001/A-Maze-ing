@@ -19,18 +19,29 @@ Two kinds of maze can be generated:
 Every maze big enough (at least 10x7) has a "42" drawn in its centre with
 fully closed cells. The same seed always produces the same maze.
 
+The maze is displayed in a window (MiniLibX), where the user can generate a
+new maze, show or hide the shortest path and change the wall colours.
+
 The generation logic is packaged as a reusable pip module, `mazegen`, so it
 can be imported by future projects.
 
 ## Instructions
 
-Requirements: Python 3.10 or later and `make`.
+Requirements: Python 3.10 or later, `make` and a graphical session (X11).
 
 ```bash
-python3 -m venv .venv          # optional, recommended
+python3 -m venv .venv          # recommended
 source .venv/bin/activate
-make install                   # installs flake8, mypy and build
+make install                   # installs flake8, mypy, build and the MLX
 make run                       # python3 a_maze_ing.py config.txt
+```
+
+`make install` also installs the MiniLibX for Python from
+`display/mlx-2.2/ubuntu/mlx-2.2-py3-none-any.whl` (provided with the
+subject). On Ubuntu, the MLX needs the `libxcb-keysyms1` system library:
+
+```bash
+sudo apt install libxcb-keysyms1
 ```
 
 Or run it with any configuration file:
@@ -67,6 +78,7 @@ allowed.
 | `OUTPUT_FILE` | yes      | file name          | `OUTPUT_FILE=maze.txt` |
 | `PERFECT`     | yes      | `True` or `False`  | `PERFECT=True`    |
 | `SEED`        | no       | integer            | `SEED=42`         |
+| `WALL_SIZE`   | no       | integer > 0 (pixels per cell, default 42) | `WALL_SIZE=20` |
 
 Example:
 
@@ -79,7 +91,11 @@ EXIT=19,14
 OUTPUT_FILE=maze.txt
 PERFECT=True
 SEED=42
+WALL_SIZE=20
 ```
+
+The window has `WIDTH x WALL_SIZE` by `HEIGHT x WALL_SIZE` pixels (plus the
+instructions panel), so choose a `WALL_SIZE` that fits your screen.
 
 The program refuses (with a clear error message): unknown keys, duplicated
 keys, missing keys, lines without `=`, invalid values, an entry or exit
@@ -101,6 +117,35 @@ AC54556
 19,14
 SSESSE...
 ```
+
+## Visual display
+
+The maze is drawn with the MiniLibX (`display/l_graphic.py`), straight from
+the `MazeGenerator` in memory (`grid`, `entry`, `exit`, `solution_path`).
+
+1. The window opens on a start screen (`display/images/MENU.png`).
+2. `SPACE` shows the maze, with an instructions panel on the left
+   (`display/images/INSTRUCTIONS.png`). Both images are resized to fit the
+   window, keeping their proportions.
+
+| Key     | Action                                   |
+|---------|------------------------------------------|
+| `SPACE` | start (on the start screen)              |
+| `R`     | generate and display a new maze          |
+| `P`     | show / hide the shortest path            |
+| `C`     | change the wall colours                  |
+| `ESC`   | quit (closing the window also works)     |
+
+| Colour                  | Meaning                                    |
+|-------------------------|--------------------------------------------|
+| yellow                  | entry                                      |
+| green                   | exit                                       |
+| red                     | shortest path                              |
+| wall colour             | blue, cyan, magenta, purple, white, orange |
+| next colour in the list | the "42" pattern (changes with `C`)        |
+
+`R` ignores the `SEED` of the configuration after the first maze, so each
+press gives a different maze. The output file keeps the first maze.
 
 ## Maze generation algorithm
 
@@ -235,7 +280,10 @@ plan, with one Git branch per day:
 
 The generator part followed the plan. The visual part was delayed, because
 part of the work stayed on one member's machine while they were unavailable,
-so the display work was moved to the end.
+so the display work was moved to an extra day at the end. On that day the
+team fixed the MLX installation, connected the display to the
+`MazeGenerator` and added the start screen, the instructions panel, the
+interactions (`R`, `P`, `C`) and the coloured "42".
 
 ### What worked well and what could be improved
 
@@ -258,6 +306,8 @@ Git and GitHub (branches and pull requests), `flake8`, `mypy`,
 - Python documentation: https://docs.python.org/3/
 - Python packaging guide: https://packaging.python.org/
 - PEP 257 (docstrings): https://peps.python.org/pep-0257/
+- MiniLibX for Python (MLX 2.2), provided with the subject on the 42 intra
+  (`display/mlx-2.2/`); its man pages are installed in `mlx/docs/`
 
 ### AI usage
 
