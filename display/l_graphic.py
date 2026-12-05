@@ -123,10 +123,31 @@ class ml_graphic():
         self.x = 0
         self.y = 0
 
+    def draw_pattern(self, color: str) -> None:
+        closed = NORTH | EAST | SOUTH | WEST
+        for y, row in enumerate(self.gen.grid):
+            for x, cell in enumerate(row):
+                if cell == closed:
+                    self.x = x * self.rect_w
+                    self.y = y * self.rect_h
+                    self.draw_block(color)
+        self.x = 0
+        self.y = 0
+
+    def draw_block(self, color: str) -> None:
+        bpp = self.bpp // 8
+        color_bytes = self.colors(color).to_bytes(bpp, byteorder=self.endian)
+        for row in range(self.y, self.y + self.rect_h):
+            for col in range(self.x, self.x + self.rect_w):
+                offset = (row * self.size_line) + (col * bpp)
+                self.address[offset: offset + bpp] = color_bytes
+
     def render(self) -> None:
         black = self.colors('black').to_bytes(4, byteorder=self.endian)
         self.address[:] = black * (len(self.address) // 4)
         self.draw_maze(self.wall_colors[self.wall_index])
+        next_index = (self.wall_index + 1) % len(self.wall_colors)
+        self.draw_pattern(self.wall_colors[next_index])
         if self.show_path:
             self.draw_path('red')
         self.draw_cell(self.gen.entry, 'yellow')
