@@ -143,7 +143,6 @@ if __name__ == "__main__":
                             seed=config["SEED"])
         gen.generate()
         gen.save(config["OUTPUT_FILE"])
-        print(gen.to_text())
         from display.l_graphic import ml_graphic
         config = {
                 'height': config["HEIGHT"],
@@ -151,7 +150,6 @@ if __name__ == "__main__":
                 'x_size': config["WALL_SIZE"],
                 'y_size': config["WALL_SIZE"],
             }
-        print(gen._path)
         ml = ml_graphic(config)
         ml.run_program(gen)
 
