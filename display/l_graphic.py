@@ -130,9 +130,12 @@ class ml_graphic():
         """
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(bpp, byteorder=self.endian)
-
-        for row in range(self.y, self.y + int(self.rect_w/2)):
-            for col in range(self.x, self.x + int(self.rect_h/2)):
+        size_w = self.rect_w // 2
+        size_h = self.rect_h // 2
+        start_x = self.x + (self.rect_w - size_w) // 2
+        start_y = self.y + (self.rect_h - size_h) // 2
+        for row in range(start_y, start_y + size_h):
+            for col in range(start_x, start_x + size_w):
                 offset = (row * self.size_line) + (col * bpp)
                 self.address[offset: offset + bpp] = color_bytes
 
