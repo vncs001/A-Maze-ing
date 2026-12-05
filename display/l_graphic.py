@@ -140,6 +140,10 @@ class ml_graphic():
         if keycode == 112 and self.started:
             self.show_path = not self.show_path
             self.render()
+        if keycode == 114 and self.started:
+            self.gen.seed = None
+            self.gen.generate()
+            self.render()
 
     def on_close(self, param: Any) -> None:
         self.m.mlx_loop_exit(self.mlx_ptr)
