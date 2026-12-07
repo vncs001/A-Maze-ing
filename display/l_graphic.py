@@ -18,7 +18,7 @@ class ml_graphic():
         wall_colors: Wall colors; toggle with the C key.
         wall_index: Index of the current color in wall_colors.
     """
-    def __init__(self, param: dict):
+    def __init__(self, param: dict[str, int]) -> None:
         """Saves the maze size and the initial state of the screen.
 
         Args:

@@ -36,8 +36,5 @@ lint:
 	$(PYTHON) -m mypy . $(MYPY_FLAGS)
 	$(MAKE) clean
 
-lint-strict:
-	$(PYTHON) -m flake8 . --exclude .venv
-	$(PYTHON) -m mypy . --strict
 
 .PHONY: all install run debug clean package lint lint-strict

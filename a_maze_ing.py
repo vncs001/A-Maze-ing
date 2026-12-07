@@ -4,27 +4,27 @@ from mazegen.generator import MazeGenerator
 
 
 def parse_int(value: str) -> int:
-    """Converte o texto de um valor do config em inteiro.
+    """Convert the text of a config value to an integer.
 
     Args:
-        value: Texto lido do config (ex.: "20").
+        value: Text read from the config (e.g. "20").
     Returns:
-        O valor convertido (ex.: 20).
+        The converted value (e.g. 20).
     Raises:
-        ValueError: Se o texto nao for um inteiro valido.
+        ValueError: If the text is not a valid integer.
     """
     return int(value)
 
 
 def parse_bool(value: str) -> bool:
-    """Converte o texto de um valor do config em bool.
+    """Convert the text of a config value to a bool.
 
     Args:
-        value: Texto lido do config (ex.: "true").
+        value: Text read from the config (e.g. "true").
     Returns:
-        O valor convertido (ex.: True).
+        The converted value (e.g. True).
     Raises:
-        ValueError: Se o texto nao for um bool valido.
+        ValueError: If the text is not a valid bool.
     """
     boolean = value.strip()
     if boolean.lower() == "true":
@@ -36,14 +36,14 @@ def parse_bool(value: str) -> bool:
 
 
 def parse_coord(value: str) -> tuple[int, int]:
-    """Converte o texto de uma coordenada do config em tupla (x, y).
+    """Convert the text of a config coordinate to an (x, y) tuple.
 
     Args:
-        value: Texto lido do config (ex.: "2,3").
+        value: Text read from the config (e.g. "2,3").
     Returns:
-        A coordenada convertida (ex.: (2, 3)).
+        The converted coordinate (e.g. (2, 3)).
     Raises:
-        ValueError: Se nao tiver exatamente 2 numeros inteiros.
+        ValueError: If it does not have exactly 2 integers.
     """
     parts = value.split(",")
     if len(parts) != 2:
@@ -52,14 +52,15 @@ def parse_coord(value: str) -> tuple[int, int]:
 
 
 def parse_str(value: str) -> str:
-    """Valida um texto do config que nao pode ficar vazio.
+    """Validate a config text value that cannot be empty.
 
     Args:
-        value: Texto lido do config (ex.: "maze.txt").
+        value: Text read from the config (e.g. "maze.txt").
     Returns:
-        O mesmo texto, sem espacos nas pontas (ex.: "maze.txt").
+        The same text, with no leading or trailing spaces
+        (e.g. "maze.txt").
     Raises:
-        ValueError: Se o texto estiver vazio ou so tiver espacos.
+        ValueError: If the text is empty or only has spaces.
     """
     text = value.strip()
     if not text:
@@ -88,16 +89,16 @@ REQUIRED: list[str] = [
 
 
 def parser(file: str) -> dict[str, Any]:
-    """Le o arquivo de config e devolve os valores convertidos.
+    """Read the config file and return the converted values.
 
     Args:
-        file: Caminho do arquivo de config.
+        file: Path to the config file.
     Returns:
-        Dicionario com os valores do config (ex.: {"WIDTH": 20, ...}).
+        Dictionary with the config values (e.g. {"WIDTH": 20, ...}).
     Raises:
-        ValueError: Se o arquivo tiver linha invalida, chave desconhecida,
-            repetida, faltando, ou valor invalido.
-        OSError: Se o arquivo nao puder ser aberto.
+        ValueError: If the file has an invalid line, an unknown,
+            duplicate or missing key, or an invalid value.
+        OSError: If the file cannot be opened.
     """
     raw: dict[str, str] = {}
     with open(file, "r") as fl:
