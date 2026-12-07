@@ -1,4 +1,4 @@
-"""mazegen - gerador de labirintos reutilizavel."""
+"""mazegen - reusable maze generator."""
 from mazegen.generator import MazeGenerator
 
 __all__ = ["MazeGenerator"]

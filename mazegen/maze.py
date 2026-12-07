@@ -1,4 +1,4 @@
-"""Estruturas do labirinto: paredes (Wall), celulas (Cell) e grade (Matrix)."""
+"""Maze structures: walls (Wall), cells (Cell) and grid (Matrix)."""
 import sys
 
 PATTERN_42 = [
@@ -10,15 +10,15 @@ PATTERN_42 = [
             ]
 
 
-# Parede e uma fronteira entre cellOne e cellTwo, podendo estar de pe ou nao
+# A wall is a border between cellOne and cellTwo, which may be up or not
 class Wall():
-    """Parede entre duas celulas vizinhas, usada no desenho (print_matrix).
+    """Wall between two neighbouring cells, used for drawing (print_matrix).
 
     Attributes:
-        _cellOne: Coordenada da primeira celula.
-        _cellTwo: Coordenada da segunda celula.
-        _up: True se a parede esta de pe.
-        _rep: Texto usado para desenhar a parede (vermelho se de pe).
+        _cellOne: Coordinate of the first cell.
+        _cellTwo: Coordinate of the second cell.
+        _up: True if the wall is up.
+        _rep: Text used to draw the wall (red when up).
     """
     def __init__(
             self,
@@ -26,12 +26,12 @@ class Wall():
             cellTwo: tuple[int, int],
             rep: str = " "
     ) -> None:
-        """Cria uma parede fechada entre as duas celulas.
+        """Create a closed wall between the two cells.
 
         Args:
-            cellOne: Coordenada (x, y) da primeira celula.
-            cellTwo: Coordenada (x, y) da segunda celula.
-            rep: Texto usado para desenhar a parede.
+            cellOne: (x, y) coordinate of the first cell.
+            cellTwo: (x, y) coordinate of the second cell.
+            rep: Text used to draw the wall.
         """
         self._cellOne: tuple[int, int] = cellOne
         self._cellTwo: tuple[int, int] = cellTwo
@@ -40,32 +40,32 @@ class Wall():
         self._rep: str = f"\033[91m{rep}\033[0m"
 
     def break_wall(self) -> None:
-        """Derruba a parede e tira a cor do desenho."""
+        """Knock the wall down and remove its colour from the drawing."""
         self._up = False
         self._rep = self._original_rep
 
     def regenerate(self) -> None:
-        """Levanta a parede de novo e volta a pintar o desenho."""
+        """Raise the wall again and colour the drawing again."""
         self._up = True
         self._rep = f"\033[91m{self._original_rep}\033[0m"
 
 
 class Cell():
-    """Uma celula do labirinto, com suas 4 paredes.
+    """A maze cell, with its 4 walls.
 
     Attributes:
-        _cord: Coordenada (x, y) da celula.
-        _visited: True se ja foi visitada pelo DFS.
-        _valid: False se a celula faz parte do padrao 42.
-        _neighbors: Coordenada do vizinho em cada direcao.
-        _wall: Estado de cada parede (True = fechada, False = aberta).
+        _cord: (x, y) coordinate of the cell.
+        _visited: True if it has already been visited by the DFS.
+        _valid: False if the cell is part of the 42 pattern.
+        _neighbors: Neighbour coordinate in each direction.
+        _wall: State of each wall (True = closed, False = open).
     """
     def __init__(self, x: int, y: int) -> None:
-        """Cria uma celula com as 4 paredes fechadas.
+        """Create a cell with all 4 walls closed.
 
         Args:
-            x: Coluna da celula.
-            y: Linha da celula.
+            x: Column of the cell.
+            y: Row of the cell.
         """
         self._visited: bool = False
         self._cord: tuple[int, int] = (x, y)
@@ -85,41 +85,41 @@ class Cell():
 
     @property
     def visited(self) -> bool:
-        """True se a celula ja foi visitada ou faz parte do 42."""
+        """True if the cell was already visited or is part of the 42."""
         if not self._valid:
             return True
         return self._visited
 
     @property
     def valid(self) -> bool:
-        """True se a celula nao faz parte do padrao 42."""
+        """True if the cell is not part of the 42 pattern."""
         return self._valid
 
     def has_wall(self, direction: str) -> bool:
-        """Diz se a parede da direcao esta fechada.
+        """Tell whether the wall in that direction is closed.
 
         Args:
-            direction: "North", "East", "South" ou "West".
+            direction: "North", "East", "South" or "West".
 
         Returns:
-            True se a parede esta fechada.
+            True if the wall is closed.
         """
         return self._wall[direction]
 
     def break_wall(self, cordenate: str) -> None:
-        """Abre a parede da direcao (so do lado desta celula).
+        """Open the wall in that direction (only on this cell's side).
 
         Args:
-            cordenate: "North", "East", "South" ou "West".
+            cordenate: "North", "East", "South" or "West".
         """
         self._wall[cordenate] = False
 
     def visit(self) -> None:
-        """Marca a celula como visitada."""
+        """Mark the cell as visited."""
         self._visited = True
 
     def invalid(self) -> None:
-        """Marca a celula como parte do 42 (fechada e fora do labirinto)."""
+        """Mark the cell as part of the 42 (closed and outside the maze)."""
         self._valid = False
 
 
@@ -136,25 +136,25 @@ class Cell():
 # 0  1  0  0
 # W, S, E, N
 class Matrix():
-    """Grade de celulas do labirinto.
+    """Grid of maze cells.
 
     Attributes:
-        _width: Numero de colunas.
-        _height: Numero de linhas.
-        _cells: Celulas, acessadas como _cells[y][x].
-        _x_walls: Paredes verticais (entre colunas), para o desenho.
-        _y_walls: Paredes horizontais (entre linhas), para o desenho.
+        _width: Number of columns.
+        _height: Number of rows.
+        _cells: Cells, accessed as _cells[y][x].
+        _x_walls: Vertical walls (between columns), for drawing.
+        _y_walls: Horizontal walls (between rows), for drawing.
     """
     def __init__(
             self,
             width: int,  # x
             height: int  # y
     ) -> None:
-        """Cria uma grade vazia; chame build() para preenche-la.
+        """Create an empty grid; call build() to fill it.
 
         Args:
-            width: Numero de colunas (x).
-            height: Numero de linhas (y).
+            width: Number of columns (x).
+            height: Number of rows (y).
         """
         self._width: int = width
         self._height: int = height
@@ -164,14 +164,14 @@ class Matrix():
 
     @property
     def size(self) -> tuple[int, int]:
-        """Tamanho da grade como (largura, altura)."""
+        """Grid size as (width, height)."""
         return self._width, self._height
 
     def _draw_42(self) -> None:
-        """Marca as celulas do padrao 42, centralizado na grade.
+        """Mark the cells of the 42 pattern, centred on the grid.
 
-        Se a grade for pequena demais (menos de 10x7), avisa no stderr e
-        nao desenha o padrao.
+        If the grid is too small (less than 10x7), prints a warning to
+        stderr and does not draw the pattern.
         """
         width, height = self.size
         if height < 7 or width < 10:
@@ -185,7 +185,7 @@ class Matrix():
                     self._cells[start_y + dy][start_x + dx].invalid()
 
     def populate_cells(self) -> None:
-        """Cria todas as celulas da grade, linha por linha."""
+        """Create every cell of the grid, row by row."""
         for y in range(self._height):
             row = []
             for x in range(self._width):
@@ -193,7 +193,7 @@ class Matrix():
             self._cells.append(row)
 
     def frontier_walls(self) -> None:
-        """Cria as paredes de desenho entre celulas vizinhas."""
+        """Create the drawing walls between neighbouring cells."""
         self._x_walls = []
         self._y_walls = []
 
@@ -218,13 +218,13 @@ class Matrix():
             self._y_walls.append(row_y)
 
     def build(self) -> None:
-        """Monta a grade completa: celulas, paredes e padrao 42."""
+        """Build the full grid: cells, walls and the 42 pattern."""
         self.populate_cells()
         self.frontier_walls()
         self._draw_42()
 
     def print_matrix(self) -> None:
-        """Imprime a grade no terminal (usado para debug)."""
+        """Print the grid to the terminal (used for debugging)."""
         for y in range(self._height):
             for x in range(self._width):
                 if self._cells[y][x].valid:
@@ -243,15 +243,15 @@ class Matrix():
             print("\n")
 
     def code_wall(self, wall: dict[str, bool]) -> str:
-        """Converte as paredes de uma celula em um digito hexadecimal.
+        """Convert a cell's walls into one hexadecimal digit.
 
-        Cada parede fechada soma um bit: N=1, E=2, S=4, W=8.
+        Each closed wall adds one bit: N=1, E=2, S=4, W=8.
 
         Args:
-            wall: Estado das paredes da celula (True = fechada).
+            wall: State of the cell's walls (True = closed).
 
         Returns:
-            Um caractere de "0" a "f".
+            One character from "0" to "f".
         """
         h_value: int
         h_value = 0
@@ -270,11 +270,11 @@ class Matrix():
             return str(h_value)
 
     def carve_path(self, cellOne: Cell, direction: str) -> None:
-        """Derruba a parede de desenho entre a celula e o vizinho.
+        """Knock down the drawing wall between the cell and its neighbour.
 
         Args:
-            cellOne: Celula de origem.
-            direction: "North", "East", "South" ou "West".
+            cellOne: Source cell.
+            direction: "North", "East", "South" or "West".
         """
         x, y = cellOne._cord
 

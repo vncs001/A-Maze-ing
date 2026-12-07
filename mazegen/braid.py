@@ -1,18 +1,18 @@
-"""Braiding: transforma um labirinto perfeito num tabuleiro com loops."""
+"""Braiding: turns a perfect maze into a board with loops."""
 import random
 from mazegen.dfs import oposite_wall
 from mazegen.maze import Cell, Matrix
 
 
 def count_openings(cell: Cell) -> int:
-    """Conta quantas paredes da celula estao abertas.
+    """Count how many walls of the cell are open.
 
     Args:
-        cell: Celula a ser verificada.
+        cell: Cell to check.
 
     Returns:
-        Numero de paredes abertas (0 a 4). Paredes da borda nunca
-        sao abertas, entao nunca entram na conta.
+        Number of open walls (0 to 4). Border walls are never opened,
+        so they never count.
     """
     values = cell._wall.values()
     total: int = 0
@@ -23,13 +23,13 @@ def count_openings(cell: Cell) -> int:
 
 
 def find_dead_ends(map: Matrix) -> list[Cell]:
-    """Lista os becos sem saida do labirinto.
+    """List the dead ends of the maze.
 
     Args:
-        map: Labirinto ja gerado.
+        map: Already generated maze.
 
     Returns:
-        Celulas validas (fora do 42) com exatamente uma abertura.
+        Valid cells (outside the 42 pattern) with exactly one opening.
     """
     dead_ends: list[Cell] = []
     for row in map._cells:
@@ -40,16 +40,16 @@ def find_dead_ends(map: Matrix) -> list[Cell]:
 
 
 def can_open(cell: Cell, direction: str, map: Matrix) -> bool:
-    """Diz se a parede pode ser aberta para criar um novo caminho.
+    """Tell whether the wall can be opened to create a new path.
 
     Args:
-        cell: Celula de origem.
-        direction: "North", "East", "South" ou "West".
-        map: Labirinto.
+        cell: Source cell.
+        direction: "North", "East", "South" or "West".
+        map: Maze.
 
     Returns:
-        True se a celula e o vizinho sao validos (fora do 42), a parede
-        esta fechada e o vizinho existe dentro da grade.
+        True if the cell and its neighbour are valid (outside the 42
+        pattern), the wall is closed and the neighbour is inside the grid.
     """
     if not cell.valid:
         return False
@@ -62,12 +62,12 @@ def can_open(cell: Cell, direction: str, map: Matrix) -> bool:
 
 
 def open_wall(cell: Cell, direction: str, map: Matrix) -> None:
-    """Abre a parede entre a celula e o vizinho, dos dois lados.
+    """Open the wall between the cell and its neighbour, on both sides.
 
     Args:
-        cell: Celula de origem.
-        direction: "North", "East", "South" ou "West".
-        map: Labirinto.
+        cell: Source cell.
+        direction: "North", "East", "South" or "West".
+        map: Maze.
     """
     nx, ny = cell._neighbors[direction]
     next_cell = map._cells[ny][nx]
@@ -77,18 +77,18 @@ def open_wall(cell: Cell, direction: str, map: Matrix) -> None:
 
 
 def is_open_3x3(x0: int, y0: int, map: Matrix) -> bool:
-    """Diz se o bloco 3x3 com canto superior esquerdo em (x0, y0) esta aberto.
+    """Tell whether the 3x3 block with top-left corner at (x0, y0) is open.
 
-    Um bloco esta aberto quando as 12 paredes internas estao abertas.
-    Quem chama garante que o bloco cabe inteiro na grade.
+    A block is open when all 12 inner walls are open. The caller makes
+    sure the whole block fits inside the grid.
 
     Args:
-        x0: Coluna do canto superior esquerdo do bloco.
-        y0: Linha do canto superior esquerdo do bloco.
-        map: Labirinto.
+        x0: Column of the block's top-left corner.
+        y0: Row of the block's top-left corner.
+        map: Maze.
 
     Returns:
-        True se nenhuma parede interna do bloco estiver fechada.
+        True if none of the block's inner walls is closed.
     """
     for dy in range(3):
         for dx in range(3):
@@ -103,18 +103,18 @@ def is_open_3x3(x0: int, y0: int, map: Matrix) -> bool:
 
 
 def creates_3x3(cell: Cell, direction: str, map: Matrix) -> bool:
-    """Diz se abrir essa parede formaria uma area aberta 3x3.
+    """Tell whether opening this wall would create an open 3x3 area.
 
-    Abre a parede temporariamente, verifica os blocos 3x3 que contem a
-    celula e devolve a parede ao estado original antes de responder.
+    Temporarily opens the wall, checks the 3x3 blocks that contain the
+    cell and restores the wall to its original state before returning.
 
     Args:
-        cell: Celula de origem.
-        direction: "North", "East", "South" ou "West".
-        map: Labirinto.
+        cell: Source cell.
+        direction: "North", "East", "South" or "West".
+        map: Maze.
 
     Returns:
-        True se algum bloco 3x3 ficaria totalmente aberto.
+        True if any 3x3 block would become fully open.
     """
     x, y = cell._cord
     nx, ny = cell._neighbors[direction]
@@ -140,10 +140,10 @@ def creates_3x3(cell: Cell, direction: str, map: Matrix) -> bool:
 
 
 def braid(map: Matrix) -> None:
-    """Remove os becos sem saida abrindo paredes, criando loops.
+    """Remove dead ends by opening walls, creating loops.
 
     Args:
-        map: Labirinto perfeito ja gerado (pelo dfs).
+        map: Perfect maze already generated (by dfs).
     """
     dead_ends = find_dead_ends(map)
     random.shuffle(dead_ends)
