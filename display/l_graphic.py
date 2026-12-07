@@ -1,4 +1,4 @@
-"""Exibicao grafica do labirinto com a MiniLibX (MLX)."""
+"""Graphical display of the maze using MiniLibX (MLX)."""
 from mlx import Mlx
 from typing import Any, Literal
 from mazegen import MazeGenerator
@@ -9,21 +9,21 @@ INSTRUCTIONS_IMAGE = "display/images/INSTRUCTIONS.png"
 
 
 class ml_graphic():
-    """Janela da MLX que desenha o labirinto e trata as teclas.
+    """MLX window that draws the maze and handles key presses.
 
     Attributes:
-        gen: Gerador com o labirinto atual.
-        started: False enquanto o menu inicial esta na tela.
-        show_path: True se o caminho esta visivel.
-        wall_colors: Cores das paredes, trocadas com a tecla C.
-        wall_index: Indice da cor atual em wall_colors.
+        gen: Generator containing the current maze.
+        started: False while the start menu is on the screen.
+        show_path: True if the path is visible.
+        wall_colors: Wall colors; toggle with the C key.
+        wall_index: Index of the current color in wall_colors.
     """
     def __init__(self, param: dict):
-        """Guarda o tamanho do labirinto e o estado inicial da tela.
+        """Saves the maze size and the initial state of the screen.
 
         Args:
-            param: Dicionario com 'width' e 'height' (em celulas) e
-                'x_size' e 'y_size' (tamanho de cada celula em pixels).
+            param: Dictionary containing 'width' and 'height' (in cells) and
+                'x_size' and 'y_size' (size of each cell in pixels).
         """
         self.height = param['height']
         self.width = param['width']
@@ -41,13 +41,14 @@ class ml_graphic():
         self.show_path: bool = True
 
     def colors(self, color: str) -> int:
-        """Converte o nome de uma cor no valor ARGB usado pela MLX.
+        """
+        Converts a color name to the ARGB value used by MLX.
 
         Args:
-            color: Nome da cor (ex.: "blue").
+            color: Color name (e.g., “blue”).
 
         Returns:
-            A cor como inteiro 0xAARRGGBB (alfa 0xFF = opaco).
+            The color as the integer 0xAARRGGBB (alpha 0xFF = opaque).
         """
         self.l_colors = {
            'red':     0xFFFF0000,
@@ -65,7 +66,7 @@ class ml_graphic():
         return self.l_colors[color]
 
     def draw_west(self, color: str) -> None:
-        """Desenha a parede oeste da celula em (self.x, self.y)."""
+        """Draws the west wall of the cell at (self.x, self.y)."""
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(bpp, byteorder=self.endian)
         offset = self.x * bpp
@@ -74,7 +75,7 @@ class ml_graphic():
             self.address[start: start + bpp] = color_bytes
 
     def draw_east(self, color: str) -> None:
-        """Desenha a parede leste da celula em (self.x, self.y)."""
+        """Draws the east wall of the cell at (self.x, self.y)."""
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(
             bpp,
@@ -86,7 +87,7 @@ class ml_graphic():
             self.address[start: start + bpp] = color_bytes
 
     def draw_north(self,  color: str) -> None:
-        """Desenha a parede norte da celula em (self.x, self.y)."""
+        """Draws the north wall of the cell at (self.x, self.y)."""
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(
             bpp,
@@ -98,7 +99,7 @@ class ml_graphic():
             self.address[start: start + bpp] = color_bytes
 
     def draw_south(self,  color: str) -> None:
-        """Desenha a parede sul da celula em (self.x, self.y)."""
+        """Draws the south wall of the cell at (self.x, self.y)."""
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(
             bpp,
@@ -110,9 +111,9 @@ class ml_graphic():
             self.address[start: start + bpp] = color_bytes
 
     def draw_rect(self, color: str) -> None:
-        """Pinta um quadrado (1/4 da celula) no canto de (self.x, self.y).
+        """Draws a square (1/4 of the cell) at the corner of (self.x, self.y).
 
-        Usado para marcar o caminho, a entrada e a saida.
+        Used to mark the path, the entrance, and the exit.
         """
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(bpp, byteorder=self.endian)
@@ -126,11 +127,12 @@ class ml_graphic():
                 self.address[offset: offset + bpp] = color_bytes
 
     def draw_cell(self, cord: tuple[int, int], color: str) -> None:
-        """Pinta o quadrado de destaque de uma celula (entrada, saida).
+        """
+        Paints the highlight square of a cell (input, output).
 
         Args:
-            cord: Coordenada (x, y) da celula, em celulas.
-            color: Nome da cor.
+            cord: (x, y) coordinate of the cell, in cells.
+            color: Name of the color.
         """
         x, y = cord
         self.x = x * self.rect_w
@@ -140,10 +142,10 @@ class ml_graphic():
         self.y = 0
 
     def draw_path(self, color: str) -> None:
-        """Marca na imagem todas as celulas do menor caminho.
+        """Mark all cells of the shortest path on the image.
 
         Args:
-            color: Nome da cor do caminho.
+            color: Name of the path's color.
         """
         path = self.gen.solution_path
         for x, y in path:
@@ -154,10 +156,10 @@ class ml_graphic():
         self.y = 0
 
     def draw_maze(self, color: str) -> None:
-        """Desenha as paredes fechadas de todas as celulas do gen.grid.
+        """Draws the closed walls of all cells in the gen.grid.
 
         Args:
-            color: Nome da cor das paredes.
+            color: The name of the color for the walls.
         """
         for y, row in enumerate(self.gen.grid):
             for x, cell in enumerate(row):
@@ -175,12 +177,13 @@ class ml_graphic():
         self.y = 0
 
     def draw_pattern(self, color: str) -> None:
-        """Pinta por inteiro as celulas do padrao 42.
+        """
+        Fills the cells of pattern 42 entirely.
 
-        As celulas do 42 sao as unicas com as 4 paredes fechadas.
+        The cells of pattern 42 are the only ones with all 4 walls closed.
 
         Args:
-            color: Nome da cor do padrao.
+            color: The name of the color for the pattern.
         """
         closed = NORTH | EAST | SOUTH | WEST
         for y, row in enumerate(self.gen.grid):
@@ -193,10 +196,10 @@ class ml_graphic():
         self.y = 0
 
     def draw_block(self, color: str) -> None:
-        """Pinta a celula inteira em (self.x, self.y).
-
+        """
+        Paints the entire cell in (self.x, self.y).
         Args:
-            color: Nome da cor.
+        color: Color name.
         """
         bpp = self.bpp // 8
         color_bytes = self.colors(color).to_bytes(bpp, byteorder=self.endian)
@@ -206,11 +209,13 @@ class ml_graphic():
                 self.address[offset: offset + bpp] = color_bytes
 
     def render(self) -> None:
-        """Redesenha tudo do zero e mostra na janela.
+        """
+        Redraws everything from scratch and displays it in the window.
 
-        Limpa a imagem com preto opaco, desenha paredes, padrao 42, caminho
-        (se visivel), entrada e saida, e coloca o painel de instrucoes a
-        esquerda e o labirinto a direita.
+        Clears the image with opaque black, draws the walls,
+        pattern 42, the path
+        (if visible), the entrance and exit, and places the instruction panel
+        on the left and the maze on the right.
         """
         black = self.colors('black').to_bytes(4, byteorder=self.endian)
         self.address[:] = black * (len(self.address) // 4)
@@ -228,12 +233,14 @@ class ml_graphic():
                                        self.image, self.panel_w, 0)
 
     def on_key(self, keycode: int, param: Any) -> None:
-        """Trata as teclas: ESC sai, SPACE inicia, P, R e C no labirinto.
+        """
+        Handles key presses: ESC to exit, SPACE to start,
+          and P, R, and C while in the maze.
 
         Args:
-            keycode: Codigo X11 da tecla (ESC=65307, SPACE=32, P=112,
+            keycode: X11 key code (ESC=65307, SPACE=32, P=112,
                 R=114, C=99).
-            param: Valor extra passado pela MLX (nao usado).
+            param: Extra value passed by MLX (not used).
         """
         if keycode == 65307:
             self.m.mlx_loop_exit(self.mlx_ptr)
@@ -252,26 +259,28 @@ class ml_graphic():
             self.render()
 
     def on_close(self, param: Any) -> None:
-        """Encerra o loop quando a janela e fechada pelo botao X.
+        """
+        Ends the loop when the window is closed via the 'X' button.
 
         Args:
-            param: Valor extra passado pela MLX (nao usado).
+            param: Extra value passed by MLX (not used).
         """
         self.m.mlx_loop_exit(self.mlx_ptr)
 
     def scale_image(self, src_addr: Any, src_line: int, src_w: int,
                     src_h: int, scale: float) -> tuple[Any, int, int]:
-        """Cria uma copia redimensionada de uma imagem (vizinho mais proximo).
+        """
+        Creates a resized copy of an image (nearest neighbor).
 
         Args:
-            src_addr: Bytes da imagem original.
-            src_line: Bytes por linha da imagem original.
-            src_w: Largura da imagem original.
-            src_h: Altura da imagem original.
-            scale: Fator de escala (ex.: 0.5 = metade).
+            src_addr: Bytes of the original image.
+            src_line: Bytes per row of the original image.
+            src_w: Width of the original image.
+            src_h: Height of the original image.
+            scale: Scaling factor (e.g., 0.5 = half).
 
         Returns:
-            A imagem nova, sua largura e sua altura.
+            The new image, its width, and its height.
         """
         new_w = int(src_w * scale)
         new_h = int(src_h * scale)
@@ -287,13 +296,14 @@ class ml_graphic():
         return img, new_w, new_h
 
     def run_program(self, gen: MazeGenerator) -> None:
-        """Abre a janela, mostra o menu inicial e entra no loop da MLX.
+        """
+        Opens the window, displays the main menu, and enters the MLX loop.
 
         Args:
-            gen: Gerador ja com um labirinto gerado.
+            gen: A generator that already contains a generated maze.
 
         Raises:
-            OSError: Se uma das imagens (menu ou painel) nao for encontrada.
+            OSError: If one of the images (menu or panel) cannot be found.
         """
         self.gen = gen
         self.m = Mlx()
