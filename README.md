@@ -297,12 +297,11 @@ interactions (`R`, `P`, `C`) and the coloured "42".
 ### Tools
 
 Git and GitHub (branches and pull requests), `flake8`, `mypy`,
-`docs/maze_analyzer.py`, and Claude Code (see below).
+`maze_analyzer.py`, and Claude Code (see below).
 
 ## Resources
 
 - Graph theory (video): https://www.youtube.com/watch?v=7wnAcDsckns
-- Maze generation algorithms: `docs/Maze_algorithms.txt`
 - Python documentation: https://docs.python.org/3/
 - Python packaging guide: https://packaging.python.org/
 - PEP 257 (docstrings): https://peps.python.org/pep-0257/
