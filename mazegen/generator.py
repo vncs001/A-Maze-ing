@@ -1,4 +1,4 @@
-"""MazeGenerator: ponto de entrada publico do pacote mazegen."""
+"""MazeGenerator: public entry point of the mazegen package."""
 import random
 from typing import Optional
 
@@ -21,26 +21,25 @@ _STEP_LETTER: dict[tuple[int, int], str] = {
 
 
 class MazeGenerator:
-    """Gera um labirinto e calcula o menor caminho entre entrada e saida.
+    """Generate a maze and compute the shortest path from entry to exit.
 
-    Usa por dentro as pecas ja existentes do pacote: ``Matrix`` (grade e
-    padrao 42), ``dfs`` (geracao) e ``bfs`` (solucao).
+    Internally uses the package's existing pieces: ``Matrix`` (grid and
+    42 pattern), ``dfs`` (generation) and ``bfs`` (solving).
 
     Example:
         >>> gen = MazeGenerator(20, 15, (0, 0), (19, 14), seed=42)
         >>> gen.generate()
-        >>> gen.grid[0][0]       # paredes da celula (0, 0) como inteiro
-        >>> gen.solution         # ex.: "EESSWS..."
+        >>> gen.grid[0][0]       # walls of cell (0, 0) as an integer
+        >>> gen.solution         # e.g. "EESSWS..."
 
     Attributes:
-        width: Numero de colunas.
-        height: Numero de linhas.
-        entry: Coordenada (x, y) da entrada.
-        exit: Coordenada (x, y) da saida.
-        perfect: True para labirinto perfeito (caminho unico).
-        seed: Seed usada na geracao (None = aleatoria).
+        width: Number of columns.
+        height: Number of rows.
+        entry: (x, y) coordinate of the entry.
+        exit: (x, y) coordinate of the exit.
+        perfect: True for a perfect maze (single path).
+        seed: Seed used for generation (None = random).
     """
-
     def __init__(
             self,
             width: int,
@@ -50,18 +49,18 @@ class MazeGenerator:
             perfect: bool = True,
             seed: Optional[int] = None
     ) -> None:
-        """Guarda os parametros e valida o que nao depende da grade.
+        """Store the parameters and validate what does not need the grid.
 
         Args:
-            width: Numero de colunas (> 0).
-            height: Numero de linhas (> 0).
-            entry: Coordenada (x, y) da entrada.
-            exit: Coordenada (x, y) da saida.
-            perfect: True para labirinto perfeito.
-            seed: Inteiro para reproduzir o mesmo labirinto.
+            width: Number of columns (> 0).
+            height: Number of rows (> 0).
+            entry: (x, y) coordinate of the entry.
+            exit: (x, y) coordinate of the exit.
+            perfect: True for a perfect maze.
+            seed: Integer to reproduce the same maze.
 
         Raises:
-            ValueError: Se tamanho, entrada ou saida forem invalidos.
+            ValueError: If the size, entry or exit is invalid.
         """
         if width <= 0 or height <= 0:
             raise ValueError("WIDTH and HEIGHT must be greater than 0")
@@ -79,27 +78,27 @@ class MazeGenerator:
             raise ValueError("ENTRY and EXIT must be different")
 
     def _check_inside(self, cord: tuple[int, int], name: str) -> None:
-        """Garante que a coordenada esta dentro da grade.
+        """Make sure the coordinate is inside the grid.
 
         Args:
-            cord: Coordenada (x, y).
-            name: Nome usado na mensagem de erro.
+            cord: (x, y) coordinate.
+            name: Name used in the error message.
 
         Raises:
-            ValueError: Se a coordenada estiver fora da grade.
+            ValueError: If the coordinate is outside the grid.
         """
         x, y = cord
         if not (0 <= x < self.width and 0 <= y < self.height):
             raise ValueError(f"{name} {cord} is outside the maze")
 
     def generate(self) -> None:
-        """Gera um novo labirinto e calcula a solucao.
+        """Generate a new maze and compute its solution.
 
-        Pode ser chamado de novo para gerar outro labirinto (com a mesma
-        seed o resultado e o mesmo).
+        Can be called again to generate another maze (with the same
+        seed the result is the same).
 
         Raises:
-            ValueError: Se ENTRY ou EXIT cairem no padrao 42.
+            ValueError: If ENTRY or EXIT falls inside the 42 pattern.
         """
         matrix = Matrix(self.width, self.height)
         matrix.build()
@@ -117,13 +116,13 @@ class MazeGenerator:
         self._path = bfs(self.entry, self.exit, matrix)
 
     def _require_matrix(self) -> Matrix:
-        """Devolve a grade gerada.
+        """Return the generated grid.
 
         Returns:
-            A ``Matrix`` gerada.
+            The generated ``Matrix``.
 
         Raises:
-            RuntimeError: Se ``generate()`` ainda nao foi chamado.
+            RuntimeError: If ``generate()`` has not been called yet.
         """
         if self._matrix is None:
             raise RuntimeError("Call generate() first")
@@ -131,10 +130,10 @@ class MazeGenerator:
 
     @property
     def grid(self) -> list[list[int]]:
-        """Paredes de cada celula, ``grid[y][x]``.
+        """Walls of each cell, ``grid[y][x]``.
 
-        Cada valor soma os bits das paredes fechadas: NORTH=1, EAST=2,
-        SOUTH=4, WEST=8 (ex.: 15 = celula toda fechada).
+        Each value adds up the bits of the closed walls: NORTH=1, EAST=2,
+        SOUTH=4, WEST=8 (e.g. 15 = fully closed cell).
         """
         matrix = self._require_matrix()
         return [
@@ -144,13 +143,13 @@ class MazeGenerator:
 
     @property
     def solution_path(self) -> list[tuple[int, int]]:
-        """Menor caminho como lista de coordenadas (x, y), entrada a saida."""
+        """Shortest path as a list of (x, y) coordinates, entry to exit."""
         self._require_matrix()
         return list(self._path)
 
     @property
     def solution(self) -> str:
-        """Menor caminho como letras N, E, S, W (ex.: ``"EESSW"``)."""
+        """Shortest path as N, E, S, W letters (e.g. ``"EESSW"``)."""
         self._require_matrix()
         letters: list[str] = []
         for (x1, y1), (x2, y2) in zip(self._path, self._path[1:]):
@@ -158,10 +157,10 @@ class MazeGenerator:
         return "".join(letters)
 
     def to_text(self) -> str:
-        """Monta o conteudo do arquivo de saida pedido pelo subject.
+        """Build the output file content required by the subject.
 
         Returns:
-            Linhas em hex, linha vazia, entrada, saida e solucao.
+            Hex rows, an empty line, entry, exit and solution.
         """
         lines = ["".join(f"{value:X}" for value in row) for row in self.grid]
         lines.append("")
@@ -171,10 +170,10 @@ class MazeGenerator:
         return "\n".join(lines) + "\n"
 
     def save(self, file: str) -> None:
-        """Grava o labirinto no formato do subject.
+        """Write the maze to a file in the subject's format.
 
         Args:
-            file: Caminho do arquivo de saida.
+            file: Path of the output file.
         """
         with open(file, "w") as fl:
             fl.write(self.to_text())

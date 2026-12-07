@@ -1,37 +1,37 @@
-#!python3
-"""Geracao do labirinto perfeito com DFS (recursive backtracker)."""
+"""Perfect maze generation with DFS (recursive backtracker)."""
 from mazegen.maze import Matrix
 import random
 
-# Logica DFS:
-# 1. Escolha uma célula inicial e marque como visitada.
-# 2. Observe os quatro vizinhos (Norte, Sul, Leste e Oeste).
-# 3. Filtre os vizinhos que ainda não foram visitados.
-# 4. Se houver vizinhos disponíveis:- Escolha um aleatoriamente.
-#   - Quebre a parede entre a célula atual e a escolhida.
-#   - Marque a nova célula como visitada.
-#   - Avance para ela.
-# 5. Se não houver vizinhos disponíveis:- Volte para a célula anterior.
-#   - Continue procurando vizinhos não visitados.
-# 6. Termine quando todas as células tiverem sido visitadas.
+# DFS logic:
+# 1. Pick a starting cell and mark it as visited.
+# 2. Look at its four neighbours (North, South, East and West).
+# 3. Keep only the neighbours that have not been visited yet.
+# 4. If there are available neighbours:
+#   - Pick one at random.
+#   - Break the wall between the current cell and the chosen one.
+#   - Mark the new cell as visited.
+#   - Move to it.
+# 5. If there are no available neighbours:
+#   - Go back to the previous cell.
+#   - Keep looking for unvisited neighbours.
+# 6. Stop when every cell has been visited.
 
 
 def valid_directions(
         cord: tuple[int, int],
         map: Matrix
 ) -> list[str]:
-    """Lista as direcoes para vizinhos ainda nao visitados.
+    """List the directions to neighbours not visited yet.
 
     Args:
-        cord: Coordenada (x, y) da celula atual.
-        map: Labirinto.
+        cord: (x, y) coordinate of the current cell.
+        map: Maze.
 
     Returns:
-        Direcoes ("North", "East", "South", "West") cujo vizinho esta
-        dentro da grade e ainda nao foi visitado. Celulas do 42 contam
-        como visitadas, entao nunca aparecem.
+        Directions ("North", "East", "South", "West") whose neighbour is
+        inside the grid and not visited yet. Cells of the 42 pattern
+        count as visited, so they never appear.
     """
-
     x, y = cord
     height = map._height
     width = map._width
@@ -59,13 +59,14 @@ def valid_directions(
 
 
 def oposite_wall(direction: str) -> str:
-    """Devolve a direcao oposta (ex.: "North" -> "South").
+    """Return the opposite direction (e.g. "North" -> "South").
 
     Args:
-        direction: "North", "East", "South" ou "West".
+        direction: "North", "East", "South" or "West".
 
     Returns:
-        A direcao oposta, usada para abrir a parede do lado do vizinho.
+        The opposite direction, used to open the wall on the
+        neighbour's side.
     """
     oposite = {
         "North": "South",
@@ -77,18 +78,18 @@ def oposite_wall(direction: str) -> str:
 
 
 def dfs(entry: tuple[int, int], map: Matrix) -> None:
-    """Escava um labirinto perfeito a partir da entrada.
+    """Carve a perfect maze starting from the entry.
 
-    Usa uma pilha: avanca para um vizinho nao visitado sorteado, abrindo a
-    parede entre os dois, e volta (pop) quando nao ha mais vizinhos.
-    Termina quando todas as celulas alcancaveis foram visitadas.
+    Uses a stack: moves to a random unvisited neighbour, opening the
+    wall between the two, and goes back (pop) when there are no
+    neighbours left. Stops when every reachable cell has been visited.
 
     Args:
-        entry: Coordenada (x, y) da celula inicial.
-        map: Labirinto ja construido (build), com todas as paredes fechadas.
+        entry: (x, y) coordinate of the starting cell.
+        map: Already built maze (build), with every wall closed.
 
     Raises:
-        ValueError: Se a entrada estiver fora da grade.
+        ValueError: If the entry is outside the grid.
     """
     x, y = entry
 

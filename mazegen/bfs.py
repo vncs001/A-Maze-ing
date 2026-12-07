@@ -1,4 +1,4 @@
-"""Busca do menor caminho entre entrada e saida com BFS."""
+"""Shortest path search between entry and exit using BFS."""
 from mazegen.maze import Matrix, Cell
 from collections import deque
 
@@ -7,17 +7,16 @@ def valid_directions(
         cord: tuple[int, int],
         map: Matrix
 ) -> list[str]:
-    """Lista as direcoes por onde da para andar a partir da celula.
+    """List the directions you can move to from the cell.
 
     Args:
-        cord: Coordenada (x, y) da celula atual.
-        map: Labirinto ja gerado.
+        cord: (x, y) coordinate of the current cell.
+        map: Already generated maze.
 
     Returns:
-        Direcoes cuja parede esta aberta e cujo vizinho esta dentro da
-        grade e fora do 42.
+        Directions whose wall is open and whose neighbour is inside the
+        grid and outside the 42 pattern.
     """
-
     x, y = cord
     height = map._height
     width = map._width
@@ -50,19 +49,19 @@ def find_paths(queue: deque[Cell],
                visited: set[Cell],
                map: Matrix, exit: tuple[int, int]
                ) -> dict[tuple[int, int], tuple[tuple[int, int], str]]:
-    """Explora o labirinto em ondas a partir da fila inicial.
+    """Explore the maze in waves starting from the initial queue.
 
     Args:
-        queue: Fila de celulas a explorar (comeca com a entrada).
-        visited: Celulas ja colocadas na fila.
-        map: Labirinto ja gerado.
-        exit: Coordenada (x, y) da saida; a busca para ao chega-la.
+        queue: Queue of cells to explore (starts with the entry).
+        visited: Cells already added to the queue.
+        map: Already generated maze.
+        exit: (x, y) coordinate of the exit; the search stops when it
+            reaches it.
 
     Returns:
-        Dicionario {celula: (celula_anterior, direcao)} com o caminho
-        usado para chegar em cada celula visitada.
+        Dictionary {cell: (previous_cell, direction)} with the step used
+        to reach each visited cell.
     """
-
     came_from: dict[tuple[int, int], tuple[tuple[int, int], str]] = {}
     while queue:
         cell = queue.popleft()
@@ -87,17 +86,16 @@ def find_the_way(
         came_from: dict[tuple[int, int], tuple[tuple[int, int], str]],
         exit: tuple[int, int]
 ) -> list[tuple[int, int]]:
-    """Reconstroi o caminho voltando da saida ate a entrada.
+    """Rebuild the path by walking back from the exit to the entry.
 
     Args:
-        came_from: Resultado de find_paths.
-        exit: Coordenada (x, y) da saida.
+        came_from: Result of find_paths.
+        exit: (x, y) coordinate of the exit.
 
     Returns:
-        Lista de coordenadas da entrada ate a saida (inclusive), ou lista
-        vazia se a saida nao foi alcancada.
+        List of coordinates from entry to exit (inclusive), or an empty
+        list if the exit was not reached.
     """
-
     if exit not in came_from:
         return []
 
@@ -118,19 +116,19 @@ def bfs(
         exit: tuple[int, int],
         map: Matrix
 ) -> list[tuple[int, int]]:
-    """Calcula o menor caminho entre a entrada e a saida.
+    """Compute the shortest path between the entry and the exit.
 
     Args:
-        entry: Coordenada (x, y) da entrada.
-        exit: Coordenada (x, y) da saida.
-        map: Labirinto ja gerado.
+        entry: (x, y) coordinate of the entry.
+        exit: (x, y) coordinate of the exit.
+        map: Already generated maze.
 
     Returns:
-        Lista de coordenadas da entrada ate a saida (inclusive), ou lista
-        vazia se nao houver caminho.
+        List of coordinates from entry to exit (inclusive), or an empty
+        list if there is no path.
 
     Raises:
-        ValueError: Se a entrada ou a saida estiverem fora da grade.
+        ValueError: If the entry or the exit is outside the grid.
     """
     x, y = entry
     ex, ey = exit
