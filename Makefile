@@ -1,4 +1,5 @@
-PYTHON		= python3
+VENV = .venv
+PYTHON		= $(VENV)/bin/python3
 MAIN		= a_maze_ing.py
 CONFIG		= config.txt
 DEPS		= flake8 mypy build
@@ -10,7 +11,10 @@ MYPY_FLAGS	= --warn-return-any --warn-unused-ignores \
 
 all: run
 
-install:
+$(PYTHON):
+	python3 -m venv $(VENV)
+
+install: $(PYTHON)
 	$(PYTHON) -m pip install $(DEPS) $(MLX)
 
 run:
@@ -28,12 +32,12 @@ package:
 	cp dist/mazegen-*.whl .
 
 lint:
-	flake8 .
-	mypy . $(MYPY_FLAGS)
+	$(PYTHON) -m flake8 . --exclude .venv
+	$(PYTHON) -m mypy . $(MYPY_FLAGS)
 	$(MAKE) clean
 
 lint-strict:
-	flake8 .
-	mypy . --strict
+	$(PYTHON) -m flake8 . --exclude .venv
+	$(PYTHON) -m mypy . --strict
 
 .PHONY: all install run debug clean package lint lint-strict

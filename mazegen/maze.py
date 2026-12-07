@@ -3,14 +3,14 @@ import sys
 
 PATTERN_42 = [
                 "#...###",
-                "#.#...#",
+                "#.....#",
                 "###.###",
                 "..#.#..",
                 "..#.###",
             ]
 
 
-# Parede e uma fronte entre cellOne e cellTwo, podendo estar de pe ou nao
+# Parede e uma fronteira entre cellOne e cellTwo, podendo estar de pe ou nao
 class Wall():
     """Parede entre duas celulas vizinhas, usada no desenho (print_matrix).
 

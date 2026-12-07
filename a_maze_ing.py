@@ -118,7 +118,7 @@ def parser(file: str) -> dict[str, Any]:
     for key in REQUIRED:
         if key not in raw:
             raise ValueError(f"missing key '{key}'")
-        config: dict[str, Any] = {"SEED": None, "WALL_SIZE": 42}
+        config: dict[str, Any] = {"SEED": None, "WALL_SIZE": 23}
     for key, value in raw.items():
         try:
             config[key] = CONVERTERS[key](value)

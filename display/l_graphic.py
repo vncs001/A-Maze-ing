@@ -64,20 +64,6 @@ class ml_graphic():
         }
         return self.l_colors[color]
 
-    def draw_cell(self, cord: tuple[int, int], color: str) -> None:
-        """Pinta o quadrado de destaque de uma celula (entrada, saida).
-
-        Args:
-            cord: Coordenada (x, y) da celula, em celulas.
-            color: Nome da cor.
-        """
-        x, y = cord
-        self.x = x * self.rect_w
-        self.y = y * self.rect_h
-        self.draw_rect(color)
-        self.x = 0
-        self.y = 0
-
     def draw_west(self, color: str) -> None:
         """Desenha a parede oeste da celula em (self.x, self.y)."""
         bpp = self.bpp // 8
@@ -138,6 +124,20 @@ class ml_graphic():
             for col in range(start_x, start_x + size_w):
                 offset = (row * self.size_line) + (col * bpp)
                 self.address[offset: offset + bpp] = color_bytes
+
+    def draw_cell(self, cord: tuple[int, int], color: str) -> None:
+        """Pinta o quadrado de destaque de uma celula (entrada, saida).
+
+        Args:
+            cord: Coordenada (x, y) da celula, em celulas.
+            color: Nome da cor.
+        """
+        x, y = cord
+        self.x = x * self.rect_w
+        self.y = y * self.rect_h
+        self.draw_rect(color)
+        self.x = 0
+        self.y = 0
 
     def draw_path(self, color: str) -> None:
         """Marca na imagem todas as celulas do menor caminho.
