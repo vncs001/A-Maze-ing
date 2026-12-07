@@ -184,7 +184,7 @@ path. It works for both modes, even when there are loops.
 
 ### Validation
 
-Both modes were checked with `docs/maze_analyzer.py` (provided with the
+Both modes were checked with `maze_analyzer.py` (provided with the
 subject) on hundreds of mazes of different sizes and seeds: perfect mazes
 have no loops, and braided mazes have loops and no real dead-ends.
 
